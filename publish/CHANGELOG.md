@@ -1,5 +1,7 @@
 - v1.87
   - Adds new command `spawn_vegetation` to spawn vegetation with the world generation rules.
+  - Custom vegetation presets can be defined in `config/vegetation` yaml files.
+  - Adds new parameters `rect` and `angle` to commands `spawn_object` and `spawn_blueprint`.
 
 - v1.86
   - Adds new parameter `filter` to commands `data` and `object` to support data based filtering. Thanks Zeall!

@@ -13,7 +13,6 @@ public class SpawnVegetationCommand
   private class Context(SpawnVegetationParameters pars)
   {
     public readonly SpawnVegetationParameters Pars = pars;
-    public readonly Dictionary<string, int> Rejects = [];
     public readonly List<(GameObject Object, ZDO? Zdo)> Temporary = [];
     public readonly List<float> SurroundSamples = [];
     public HashSet<ZNetView>? Existing;
@@ -21,16 +20,16 @@ public class SpawnVegetationCommand
     public int Spawned = 0;
     public int SkippedZones = 0;
     // Separate from UnityEngine.Random so that the game's random sequence stays intact.
-    private readonly System.Random chanceRandom = new(pars.Seed);
+    private readonly System.Random rounding = new(pars.Seed);
 
-    public bool Roll() => Pars.Chance >= 1f || chanceRandom.NextDouble() < Pars.Chance;
-
-    public bool Rejected(string check, bool fails)
+    public int Scale(int value)
     {
-      if (!fails || !Pars.Checks.Contains(check)) return false;
-      Rejects[check] = (Rejects.TryGetValue(check, out var count) ? count : 0) + 1;
-      return true;
+      var scaled = value * Pars.Density;
+      var whole = Mathf.FloorToInt(scaled);
+      return whole + (rounding.NextDouble() < scaled - whole ? 1 : 0);
     }
+
+    public bool Rejected(string check, bool fails) => fails && Pars.Checks.Contains(check);
   }
 
   private static bool IsMatch(ZoneSystem.ZoneVegetation veg, string id) =>
@@ -71,18 +70,18 @@ public class SpawnVegetationCommand
     var pars = ctx.Pars;
     var zs = ZoneSystem.instance;
     var zoneCenterPos = ZoneSystem.GetZonePos(zoneID);
-    foreach (var veg in zs.m_vegetation)
+    foreach (var (veg, hash) in pars.Vegetation)
     {
-      if (!veg.m_enable || !veg.m_prefab) continue;
+      if (!veg.m_enable) continue;
       if (pars.Checks.Contains("biome") && !(pars.Biome.HasValue ? (veg.m_biome & pars.Biome.Value) != Heightmap.Biome.None : zoneMap.HaveBiome(veg.m_biome))) continue;
-      UnityEngine.Random.InitState(pars.Seed + zoneID.x * 4271 + zoneID.y * 9187 + veg.m_prefab.name.GetStableHashCode());
+      UnityEngine.Random.InitState(pars.Seed + zoneID.x * 4271 + zoneID.y * 9187 + hash);
       var count = 1;
       if (veg.m_max < 1f)
       {
-        if (UnityEngine.Random.value > veg.m_max) continue;
+        if (UnityEngine.Random.value > Mathf.Min(1f, veg.m_max * pars.Density)) continue;
       }
       else
-        count = UnityEngine.Random.Range((int)veg.m_min, (int)veg.m_max + 1);
+        count = ctx.Scale(UnityEngine.Random.Range((int)veg.m_min, (int)veg.m_max + 1));
       var wanted = Matches(veg, pars);
       var hasView = veg.m_prefab.GetComponent<ZNetView>() != null;
       var maxCos = Mathf.Cos(Mathf.PI / 180f * veg.m_maxTilt);
@@ -184,7 +183,7 @@ public class SpawnVegetationCommand
           }
           else
             rotation = Quaternion.Euler(tiltX, yaw, tiltZ);
-          Instantiate(ctx, veg, p, rotation, scale, wanted && hasView && pars.Contains(p) && ctx.Roll());
+          Instantiate(ctx, veg, p, rotation, scale, wanted && hasView && pars.Contains(p));
           placedAny = true;
         }
         if (placedAny) successes++;
@@ -295,8 +294,6 @@ public class SpawnVegetationCommand
       args.Context.AddString($"Spawned: {ctx.Spawned} vegetation at {Helper.PrintVectorXZY(pars.From)} (seed {pars.Seed}).");
       if (ctx.SkippedZones > 0)
         args.Context.AddString($"Skipped {ctx.SkippedZones} zones that are not loaded.");
-      if (ctx.Rejects.Count > 0)
-        args.Context.AddString("Rejected by: " + string.Join(", ", ctx.Rejects.OrderByDescending(kvp => kvp.Value).Select(kvp => $"{kvp.Key} {kvp.Value}")));
     });
   }
 }

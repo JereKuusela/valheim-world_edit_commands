@@ -190,7 +190,7 @@ Note: Creatures reset their style when attacking.
 
 Use `spawn_blueprint [blueprint name] [...args]` to place objects from a `.blueprint` or `.vbuild` file in `BepInEx/config/blueprints` or a subfolder. Enter the file name without its extension, replacing spaces with underscores. Autocomplete lists available names.
 
-By default the blueprint is placed in front of you, facing the same direction. The command accepts the `spawn_object` placement options `amount`, `from`, `pos`, `radius`, `refPlayer`, `refRot`, `rot`, `scale`, and `to`. `scale` applies to supported pieces, not the spacing between them. Use `data` to apply a data preset on top of the saved piece data.
+By default the blueprint is placed in front of you, facing the same direction. The command accepts the `spawn_object` placement options `amount`, `from`, `pos`, `radius`, `rect`, `angle`, `refPlayer`, `refRot`, `rot`, `scale`, and `to`. `scale` applies to supported pieces, not the spacing between them. Use `data` to apply a data preset on top of the saved piece data.
 
 All objects placed by one command are undone or redone together. Saved terrain height and paint are not applied.
 
@@ -231,13 +231,14 @@ Following parameters are available:
 
 - `id=id,id`: Only these vegetation.
 - `ignore=id,id`: Skips these vegetation.
+- `preset=name,name`: Uses vegetation from the presets instead of the game's vegetation. See below.
 - `radius=number`: Radius of the area. A range like `5-20` creates a ring. Default is 10 meters.
 - `rect=width,depth`: Rectangle area (half sizes) instead of a circle. A range like `rect=5-10,10` creates a frame. Can't be used with `radius`.
 - `angle=degrees`: Rotation of the rectangle.
 - `from=x,z,y`: Allows overriding the player's position. Used by `redo`.
 - `refPlayer=name`: Uses the position of a player.
 - `seed=number/world`: Makes the result repeatable and ignores existing objects. `world` uses the game's seed. If not given, the result is random.
-- `chance=number`: Randomly filters the spawned vegetation. For example 0.5 spawns about half of them (50%).
+- `density=number`: Multiplier for the amount of vegetation (the game's per-zone amounts and chances). Default is 1. With `seed`, a lower value gives a subset and a higher value adds to the same result.
 - `biome=name,name`: Overrides the biome of the ground, so vegetation of that biome is spawned regardless of the real biome.
 - `type=component`: Only vegetation with the given components (`structure`, `creature` or a component name like `Pickable`).
 - `check=a,b`: Only the listed checks are used. By default all are used.
@@ -245,15 +246,35 @@ Following parameters are available:
 
 Available checks: `altbiome`, `block`, `biome`, `altitude`, `vegetation`, `ocean`, `tilt`, `terrain`, `distance`, `forest`, `surround`, `clear`. Skipped checks still consume random numbers, so the placement positions stay the same.
 
-The command also prints which checks rejected the most placements.
-
 ### Examples
 
 - `spawn_vegetation radius=30`: Fills the area with all vegetation that naturally fits there.
 - `spawn_vegetation id=Pine_tree* radius=20 seed=1`: Places pines as if the area was empty, repeatably.
-- `spawn_vegetation id=Pine_tree* radius=20 chance=0.3 nocheck=forest,block`: Places a sparse set of trees outside forests and ignoring obstacles.
+- `spawn_vegetation id=Pine_tree* radius=20 density=2 nocheck=forest,block`: Places twice as many trees outside forests and ignoring obstacles.
 - `spawn_vegetation radius=20 biome=Meadows`: Spawns meadows vegetation anywhere.
 - `spawn_vegetation radius=20 seed=world`: Recreates the original vegetation.
+- `spawn_vegetation preset=birch_grove radius=30`: Spawns the vegetation from a custom preset.
+
+### Presets
+
+Presets are defined in `.yaml` files in the `config/vegetation` folder. The files are reloaded automatically.
+
+Each entry can use `base` to copy an existing game vegetation (by vegetation or prefab name) and then override some fields. Without `base`, the game's defaults are used and `biome` defaults to all biomes. Amounts (`min` and `max`) are per zone, like in the game.
+
+```yaml
+- name: birch_grove
+  vegetation:
+    - base: Birch1
+      max: 6
+      groupSizeMax: 4
+    - prefab: Pickable_Mushroom
+      min: 2
+      max: 5
+      biome: Meadows, BlackForest
+      maxTilt: 25
+```
+
+Available fields: `base`, `prefab`, `name`, `enabled`, `min`, `max`, `forcePlacement`, `scaleMin`, `scaleMax`, `randTilt`, `chanceToUseGroundTilt`, `biome`, `biomeArea`, `altBiome`, `blockCheck`, `snapToStaticSolid`, `minAltitude`, `maxAltitude`, `minVegetation`, `maxVegetation`, `surroundCheckVegetation`, `surroundCheckDistance`, `surroundCheckLayers`, `surroundBetterThanAverage`, `minOceanDepth`, `maxOceanDepth`, `minTilt`, `maxTilt`, `terrainDeltaRadius`, `maxTerrainDelta`, `minTerrainDelta`, `snapToWater`, `groundOffset`, `groupSizeMin`, `groupSizeMax`, `groupRadius`, `minDistance`, `maxDistance`, `inForest`, `forestTresholdMin`, `forestTresholdMax`.
 
 ## Terrain
 

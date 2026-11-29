@@ -47,14 +47,20 @@ public class SpawnBlueprintCommand
   public SpawnBlueprintCommand()
   {
     AutoComplete.Register(Name, index => index == 0 ? BlueprintCache.GetNames().ToList() :
-      ["amount", "data", "from", "pos", "radius", "refPlayer", "refRot", "rot", "scale", "to"], new()
+      ["amount", "angle", "data", "from", "pos", "radius", "rect", "refPlayer", "refRot", "rot", "scale", "to"], new()
       {
         { "amount", index => index == 0 ? ParameterInfo.CreateWithMinMax("amount", "integer", "Number of blueprint copies.") : ParameterInfo.None },
+        { "angle", index => index == 0 ? ParameterInfo.Create("angle=<color=yellow>degrees</color>", "Direction of the rectangle when used with <color=yellow>rect</color>.") : ParameterInfo.None },
         { "data", index => DataLoading.DataKeys },
         { "from", index => ParameterInfo.XZY("from", "Overrides the player position", index) },
         { "pos", index => ParameterInfo.FRU("pos", "Offset from the reference position", index) },
         { "radius", index => index == 0 ? ParameterInfo.CreateWithMinMax("radius", "number", "Placement radius for blueprint copies.") : ParameterInfo.None },
         { "refPlayer", index => index == 0 ? ParameterInfo.PlayerNames : ParameterInfo.None },
+        {
+          "rect",
+          index => index == 0 ? ParameterInfo.Create("rect=<color=yellow>width</color>,depth", "Places copies inside a rectangle (half sizes). Ranges make a frame.")
+            : index == 1 ? ParameterInfo.Create("rect=width,<color=yellow>depth</color>", "Places copies inside a rectangle (half sizes).") : ParameterInfo.None
+        },
         { "refRot", index => ParameterInfo.YawRollPitch("refRot", "Overrides the player rotation", index) },
         { "rot", index => ParameterInfo.YawRollPitch("rot", "Rotation from the reference rotation", index) },
         { "scale", index => ParameterInfo.Scale("scale", "Scale of the blueprint pieces", index) },

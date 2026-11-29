@@ -31,6 +31,8 @@ public class WorldEditCommands : BaseUnityPlugin
     ZDOKeys.Init();
     DataLoading.SetupWatcher();
     BlueprintWatcher.Start();
+    VegetationPresets.SetupWatcher();
+    VegetationPresets.Load();
 
   }
 }

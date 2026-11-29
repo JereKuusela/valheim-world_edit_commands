@@ -13,13 +13,14 @@ public class SpawnVegetationAutoComplete
     "from",
     "refPlayer",
     "seed",
-    "chance",
+    "density",
     "biome",
     "check",
     "nocheck",
     "type",
     "id",
-    "ignore"
+    "ignore",
+    "preset"
   ];
   public SpawnVegetationAutoComplete()
   {
@@ -55,8 +56,8 @@ public class SpawnVegetationAutoComplete
         index => index == 0 ? ParameterInfo.Create("seed=<color=yellow>integer / world</color>", "Gives repeatable results. World uses the game's seed. Also ignores existing objects, like an empty area. Default is random.") : ParameterInfo.None
       },
       {
-        "chance",
-        index => index == 0 ? ParameterInfo.Create("chance=<color=yellow>number</color> (from 0.0 to 1.0)", "Chance of each vegetation being spawned. Default is 1.") : ParameterInfo.None
+        "density",
+        index => index == 0 ? ParameterInfo.Create("density=<color=yellow>number</color>", "Multiplier for the amount of vegetation. Default is 1 (same as the game).") : ParameterInfo.None
       },
       {
         "biome",
@@ -81,6 +82,10 @@ public class SpawnVegetationAutoComplete
       {
         "type",
         index => ParameterInfo.Components
+      },
+      {
+        "preset",
+        index => VegetationPresets.Names
       },
     });
   }

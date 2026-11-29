@@ -20,10 +20,11 @@ public class SpawnVegetationParameters
   public float Angle = 0f;
   public int Seed = UnityEngine.Random.Range(0, 99999);
   public bool SeedGiven = false;
-  public float Chance = 1f;
+  public float Density = 1f;
   public Heightmap.Biome? Biome;
   public HashSet<string> Components = [];
   public HashSet<string> Checks = [.. CheckNames];
+  public List<(ZoneSystem.ZoneVegetation Veg, int Hash)> Vegetation = [];
 
   public SpawnVegetationParameters(Terminal.ConsoleEventArgs args)
   {
@@ -31,6 +32,7 @@ public class SpawnVegetationParameters
       From = Player.m_localPlayer.transform.position;
     List<string>? only = null;
     List<string> exclude = [];
+    string[] presets = [];
     var all = args.Args;
     for (var i = 1; i < all.Length; i++)
     {
@@ -42,6 +44,8 @@ public class SpawnVegetationParameters
         Include = Parse.Split(value);
       if (name == "ignore")
         Exclude = Parse.Split(value);
+      if (name == "preset")
+        presets = Parse.Split(value);
       if (name == "radius" || name == "range" || name == "circle")
         Radius = Parse.FloatRange(value);
       if (name == "rect")
@@ -74,8 +78,8 @@ public class SpawnVegetationParameters
           var lower = type.ToLower();
           Components.Add(lower == "structure" ? "WearNTear" : lower == "creature" ? "Humanoid" : type);
         }
-      if (name == "chance")
-        Chance = Parse.Float(value, 1f);
+      if (name == "density")
+        Density = Mathf.Max(0f, Parse.Float(value, 1f));
       if (name == "biome")
         Biome = ParseBiome(value);
       if (name == "check")
@@ -87,6 +91,8 @@ public class SpawnVegetationParameters
     foreach (var check in exclude) Checks.Remove(check);
     if (Width != null && Radius != null)
       throw new InvalidOperationException("<color=yellow>radius</color> and <color=yellow>rect</color> can't be used together.");
+    Vegetation = presets.Length > 0 ? VegetationPresets.Resolve(presets)
+      : [.. ZoneSystem.instance.m_vegetation.Where(veg => veg.m_prefab).Select(veg => (veg, veg.m_prefab.name.GetStableHashCode()))];
   }
 
   // Largest distance from the center, used to find the zones.
@@ -99,7 +105,7 @@ public class SpawnVegetationParameters
     return Helper.Within(Radius ?? new(10f, 10f), Utils.DistanceXZ(p, From));
   }
 
-  private static Heightmap.Biome ParseBiome(string value)
+  public static Heightmap.Biome ParseBiome(string value)
   {
     var biomes = Heightmap.Biome.None;
     foreach (var item in Parse.Split(value))
