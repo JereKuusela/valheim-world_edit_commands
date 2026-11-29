@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Data;
 using ServerDevcommands;
 namespace WorldEditCommands;
+
 public class SpawnObjectAutoComplete : SharedObjectAutoComplete
 {
   public List<string> NamedParameters;
@@ -21,7 +22,9 @@ public class SpawnObjectAutoComplete : SharedObjectAutoComplete
       "refRot",
       "to",
       "data",
-      "crafterId"
+      "crafterId",
+      "rect",
+      "angle"
     ]);
     AutoComplete.Register(SpawnObjectCommand.Name, index => index == 0 ? ParameterInfo.ObjectIds : NamedParameters, WithSharedFetchers(new() {
       {
@@ -75,6 +78,18 @@ public class SpawnObjectAutoComplete : SharedObjectAutoComplete
       {
         "refRot",
         index => ParameterInfo.YawRollPitch("refRot", "Overrides the player rotation", index)
+      },
+      {
+        "rect",
+        index => {
+          if (index == 0) return ParameterInfo.Create("rect=<color=yellow>size</color> or rect=<color=yellow>width</color>,depth", "Spawns inside a rectangle (half sizes). Ranges make a frame.");
+          if (index == 1) return ParameterInfo.Create("rect=width,<color=yellow>depth</color>", "Spawns inside a rectangle (half sizes).");
+          return ParameterInfo.None;
+        }
+      },
+      {
+        "angle",
+        index => index == 0 ? ParameterInfo.Create("angle=<color=yellow>degrees</color>", "Direction of the rectangle when used with <color=yellow>rect</color>.") : ParameterInfo.None
       },
       {
         "circle",

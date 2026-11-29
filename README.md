@@ -155,6 +155,8 @@ Following parameters are available:
 - `persist=true/false`: Sets if the object is saved to the world file.
 - `pos=forward,right,up`: Relative position (meters) from the player. If not given, the objects are spawned 2 meters front of the player. If y coordinate is not given, the objects snaps to the ground.
 - `radius=number`: Maximum spawn distance when spawning multiple objects. Default is 0.5 meters.
+- `rect=width,depth`: Spawns within a rectangle (half sizes) instead of a circle. Can't be used with `radius` or `to`. A range like `rect=5-10,10` creates a frame.
+- `angle=degrees`: Rotation of the rectangle.
 - `refPlayer=name`: Allows overriding the player's position with another player's position.
 - `refRot=yaw,roll,pick`: Allows overriding the player's rotation for the command. Used by `redo` and can be useful for some advanced usage.
 - `rot=yaw,roll,pick`: Relative rotation (degrees) from the player's rotation.
@@ -214,6 +216,44 @@ Following parameters are available:
 - `spawn_location DevHouse1`: Spawns a location at your position (snaps to the ground).
 - `spawn_location DevHouse1 pos=10 seed=1`: Spawns a location 10 meters in front of you with a specific random outcome.
 - `alias location spawn_location`: Upgrades the default command with undo/redo, no save breaking and support for extra parameters.
+
+## Spawn vegetation
+
+The `spawn_vegetation [...args]` spawns vegetation using the same rules as the world generation. The `undo`/`redo` system is supported.
+
+The game's algorithm is copied for every loaded zone (64x64 meters) overlapping the radius, but only results inside the radius are kept. Zones that are not loaded are skipped.
+
+Without `seed`, existing objects block the placement normally. With `seed`, the area is treated as empty (existing objects are ignored) and the unwanted results (not matching `id`, matching `ignore` or outside the area) are created temporarily so that they block later vegetation like in the game. This makes the result repeatable and, with `seed=world`, equal to the original vegetation (terrain changes still matter).
+
+Without `id`, all vegetation is used. Both `id` and `ignore` support `*` wildcards and match both the prefab name and the vegetation name (some prefabs have multiple vegetation entries).
+
+Following parameters are available:
+
+- `id=id,id`: Only these vegetation.
+- `ignore=id,id`: Skips these vegetation.
+- `radius=number`: Radius of the area. A range like `5-20` creates a ring. Default is 10 meters.
+- `rect=width,depth`: Rectangle area (half sizes) instead of a circle. A range like `rect=5-10,10` creates a frame. Can't be used with `radius`.
+- `angle=degrees`: Rotation of the rectangle.
+- `from=x,z,y`: Allows overriding the player's position. Used by `redo`.
+- `refPlayer=name`: Uses the position of a player.
+- `seed=number/world`: Makes the result repeatable and ignores existing objects. `world` uses the game's seed. If not given, the result is random.
+- `chance=number`: Randomly filters the spawned vegetation. For example 0.5 spawns about half of them (50%).
+- `biome=name,name`: Overrides the biome of the ground, so vegetation of that biome is spawned regardless of the real biome.
+- `type=component`: Only vegetation with the given components (`structure`, `creature` or a component name like `Pickable`).
+- `check=a,b`: Only the listed checks are used. By default all are used.
+- `nocheck=a,b`: The listed checks are skipped.
+
+Available checks: `altbiome`, `block`, `biome`, `altitude`, `vegetation`, `ocean`, `tilt`, `terrain`, `distance`, `forest`, `surround`, `clear`. Skipped checks still consume random numbers, so the placement positions stay the same.
+
+The command also prints which checks rejected the most placements.
+
+### Examples
+
+- `spawn_vegetation radius=30`: Fills the area with all vegetation that naturally fits there.
+- `spawn_vegetation id=Pine_tree* radius=20 seed=1`: Places pines as if the area was empty, repeatably.
+- `spawn_vegetation id=Pine_tree* radius=20 chance=0.3 nocheck=forest,block`: Places a sparse set of trees outside forests and ignoring obstacles.
+- `spawn_vegetation radius=20 biome=Meadows`: Spawns meadows vegetation anywhere.
+- `spawn_vegetation radius=20 seed=world`: Recreates the original vegetation.
 
 ## Terrain
 

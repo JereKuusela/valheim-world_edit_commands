@@ -1,3 +1,6 @@
+- v1.87
+  - Adds new command `spawn_vegetation` to spawn vegetation with the world generation rules.
+
 - v1.86
   - Adds new parameter `filter` to commands `data` and `object` to support data based filtering. Thanks Zeall!
   - Adds new parameter `altitude` to command `terrain` to make y coordinates relative to the ocean level. Thanks Zeall!

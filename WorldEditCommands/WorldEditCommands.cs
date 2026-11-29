@@ -50,6 +50,7 @@ public class SetCommands
   {
     new SpawnLocationCommand();
     new SpawnObjectCommand();
+    new SpawnVegetationCommand();
     new SpawnBlueprintCommand();
     new ObjectCommand();
     new TerrainCommand();

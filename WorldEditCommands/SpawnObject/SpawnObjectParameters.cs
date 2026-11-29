@@ -15,6 +15,9 @@ class SpawnObjectParameters : SharedObjectParameters
   public Range<Vector3> RelativePosition = new(Vector3.zero);
   public Vector3 From = Vector3.zero;
   public Vector3? To = null;
+  public Range<float>? Width;
+  public Range<float>? Depth;
+  public float Angle = 0f;
   public Range<int>? Amount;
   public string? Name;
   public long? CrafterId;
@@ -77,6 +80,14 @@ class SpawnObjectParameters : SharedObjectParameters
       {
         Rotation = Parse.VectorYXZRange(value, Vector3.zero);
       }
+      if (name == "rect")
+      {
+        var size = Parse.ScaleRange(value);
+        Width = new(size.Min.x, size.Max.x);
+        Depth = new(size.Min.z, size.Max.z);
+      }
+      if (name == "angle")
+        Angle = Parse.Float(value, 0f) * Mathf.PI / 180f;
       if (name == "from" || name == "refpos")
       {
         UseDefaultRelativePosition = false;
@@ -118,6 +129,8 @@ class SpawnObjectParameters : SharedObjectParameters
       From += BaseRotation * Vector3.forward * 2.0f;
     if (To.HasValue && Radius != null)
       throw new InvalidOperationException("<color=yellow>radius</color> can't be used with <color=yellow>to</color>.");
+    if (Width != null && (Radius != null || To.HasValue))
+      throw new InvalidOperationException("<color=yellow>rect</color> can't be used with <color=yellow>radius</color> or <color=yellow>to</color>.");
   }
 
   public (DataEntry? Entry, Dictionary<string, string> Parameters, Func<ZDO, int, int>? WriteOverrides) BuildSpawnData(GameObject prefab)
@@ -303,6 +316,8 @@ class SpawnObjectParameters : SharedObjectParameters
     if (To.HasValue)
       return count > 1 ? Vector3.Lerp(From, To.Value, (float)index / (count - 1)) : From;
     var position = GetPosition();
+    if (Width != null && Depth != null)
+      return position + AreaShape.RandomInRect(Angle, Width, Depth);
     var random = UnityEngine.Random.insideUnitCircle * (Radius?.Max ?? (count - 1) * 0.5f);
     if (Radius != null && Radius.Min != Radius.Max)
     {
