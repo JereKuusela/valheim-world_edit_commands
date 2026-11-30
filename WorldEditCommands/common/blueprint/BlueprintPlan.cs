@@ -56,7 +56,7 @@ public class BlueprintPlan
       {
         if (picked[obj.Group] != obj) continue;
       }
-      else if (obj.Chance < 1f && UnityEngine.Random.value > obj.Chance) continue;
+      else if (obj.Chance < 1f && (UnityEngine.Random.value > obj.Chance || obj.Chance <= 0f)) continue;
       var objPos = pos + rot * obj.Pos;
       var objRot = rot * obj.Rot;
       var objScale = obj.Scale.HasValue ? Vector3.Scale(scale, obj.Scale.Value) : scale;
