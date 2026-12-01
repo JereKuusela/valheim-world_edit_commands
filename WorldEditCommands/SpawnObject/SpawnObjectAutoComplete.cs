@@ -8,25 +8,7 @@ public class SpawnObjectAutoComplete : SharedObjectAutoComplete
   public List<string> NamedParameters;
   public SpawnObjectAutoComplete()
   {
-    NamedParameters = WithSharedParameters([
-      "hunt",
-      "durability",
-      "name",
-      "crafter",
-      "variant",
-      "amount",
-      "pos",
-      "rot",
-      "refPlayer",
-      "from",
-      "refRot",
-      "to",
-      "data",
-      "crafterId",
-      "rect",
-      "angle"
-    ]);
-    AutoComplete.Register(SpawnObjectCommand.Name, index => index == 0 ? ParameterInfo.ObjectIds : NamedParameters, WithSharedFetchers(new() {
+    var fetchers = WithSharedFetchers(new() {
       {
         "data",
         index => DataLoading.DataKeys
@@ -37,7 +19,11 @@ public class SpawnObjectAutoComplete : SharedObjectAutoComplete
       },
       {
         "hunt",
-        index => index == 0 ? ParameterInfo.Create("hunt=<color=yellow>true/false</color> or no value for true.", "Sets is the creature in aggressive mode.") : ParameterInfo.None
+        index => index == 0 ? ParameterInfo.Create("hunt=<color=yellow>true/false</color>", "Sets is the creature in aggressive mode. Use without = to enable.") : ParameterInfo.None
+      },
+      {
+        "tame",
+        index => index == 0 ? ParameterInfo.Create("tame=<color=yellow>true/false</color>", "Sets is the creature tamed. Use without = to enable.") : ParameterInfo.None
       },
       {
         "name",
@@ -45,7 +31,7 @@ public class SpawnObjectAutoComplete : SharedObjectAutoComplete
       },
       {
         "crafter",
-        index => index == 0 ? ParameterInfo.Create("name", "string", "Crafter for items.") : ParameterInfo.None
+        index => index == 0 ? ParameterInfo.Create("crafter", "string", "Crafter for items.") : ParameterInfo.None
       },
       {
         "variant",
@@ -93,12 +79,15 @@ public class SpawnObjectAutoComplete : SharedObjectAutoComplete
       },
       {
         "circle",
-        index => index == 0 ? ParameterInfo.Create("circle=<color=yellow>number</color>", "Maximum spawn distance when spawning multiple objects. Default is 0.5 meters.") : ParameterInfo.None
+        index => index == 0 ? ParameterInfo.Create("circle=<color=yellow>number</color>", "Maximum spawn distance when spawning multiple objects. Default is 0.5 meters for each additional object.") : ParameterInfo.None
       },
       {
         "radius",
-        index => index == 0 ? ParameterInfo.Create("radius=<color=yellow>number</color>", "Maximum spawn distance when spawning multiple objects. Default is 0.5 meters.") : ParameterInfo.None
+        index => index == 0 ? ParameterInfo.Create("radius=<color=yellow>number</color>", "Maximum spawn distance when spawning multiple objects. Default is 0.5 meters for each additional object.") : ParameterInfo.None
       },
-    }));
+    });
+    NamedParameters = [.. fetchers.Keys, "distant=", "hunt=", "persist=", "tame="];
+    NamedParameters.Sort();
+    AutoComplete.Register(SpawnObjectCommand.Name, index => index == 0 ? ParameterInfo.ObjectIds : NamedParameters, fetchers);
   }
 }

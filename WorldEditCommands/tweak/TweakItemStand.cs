@@ -42,8 +42,8 @@ public class TweakItemStandCommand : TweakCommand
     SupportedOperations.Add("name", typeof(string));
     SupportedOperations.Add("item", typeof(string));
 
-    AutoComplete.Add("name", index => index == 0 ? ParameterInfo.Create("name=<color=yellow>text</color>", "Display name. Use _ as the space. No value to reset.") : ParameterInfo.None);
-    AutoComplete.Add("respawn", index => index == 0 ? ParameterInfo.Create("respawn=<color=yellow>minutes</color>", "Respawn time. No value to reset.") : ParameterInfo.None);
+    AutoComplete.Add("name", index => index == 0 ? ParameterInfo.Create("name=<color=yellow>text</color>", "Display name. Use _ as the space. Use without = to reset.") : ParameterInfo.None);
+    AutoComplete.Add("respawn", index => index == 0 ? ParameterInfo.Create("respawn=<color=yellow>minutes</color>", "Respawn time. Use without = to reset.") : ParameterInfo.None);
     AutoComplete.Add("item", index =>
     {
       if (index == 0) return ParameterInfo.ItemIds;

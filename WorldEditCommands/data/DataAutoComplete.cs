@@ -11,24 +11,9 @@ public class DataAutoComplete
   public List<string> NamedParameters = [];
   public static List<string> GetOptions()
   {
-    List<string> parameters = [
-      "id",
-      "ignore",
-      "radius",
-      "center",
-      "from",
-      "rect",
-      "angle",
-      "chance",
-      "type",
-      "connect",
-      "match",
-      "unmatch",
-      "filter",
-      "par",
-      ..DataParameters.SupportedOperations.Keys
-    ];
-    return [.. parameters.Distinct().OrderBy(s => s)];
+    List<string> parameters = [.. GetNamedOptions().Keys, "connect=", "copy_raw="];
+    parameters.Sort();
+    return parameters;
   }
   public static NamedOptionsFetchers GetNamedOptions()
   {
@@ -48,7 +33,7 @@ public class DataAutoComplete
         "type", index => ParameterInfo.Components
       },
       {
-        "connect", index => ParameterInfo.Flag("Connect")
+        "connect", index => ParameterInfo.Create("connect=<color=yellow>id1,id2,...</color>", "Includes connected structures with the given ids. Use without = to include entire structures.")
       },
       {
         "id", index => ParameterInfo.Ids
@@ -58,11 +43,11 @@ public class DataAutoComplete
       },
       {
         "center",
-        index => ParameterInfo.XZY("center", "Overrides the player position. For <color=yellow>rotate</color> sets also the rotation center point.", index)
+        index => ParameterInfo.XZY("center", "Overrides the player position", index)
       },
       {
         "from",
-        index => ParameterInfo.XZY("center", "Overrides the player position. For <color=yellow>rotate</color> sets also the rotation center point.", index)
+        index => ParameterInfo.XZY("from", "Overrides the player position", index)
       },
       {
         "rect",
@@ -98,10 +83,10 @@ public class DataAutoComplete
         "keep", index => GetKeys() ?? ParameterInfo.Create("keep=<color=yellow>key,key,key,...</color>", "Removes all data except given keys. Hover an object to list its keys.")
       },
       {
-        "clear", index => ParameterInfo.Flag("Removes all data.")
+        "clear", index => ParameterInfo.Flag("Clear", "Removes all data.")
       },
       {
-        "print", index => ParameterInfo.Flag("Prints data.")
+        "print", index => ParameterInfo.Flag("Print", "Prints data.")
       },
       {
         "remove", index => GetKeys() ?? ParameterInfo.Create("remove=<color=yellow>key,key,key,...</color>", "Removes given keys. Hover an object to list its keys.")
@@ -131,10 +116,7 @@ public class DataAutoComplete
         "par", index => index == 0 ? GetDataParameters() : ParameterInfo.Create("par=key,<color=yellow>value</color>", "Value of the parameter.")
       },
       {
-        "copy_raw", index => {
-          if (index == 0) return ParameterInfo.Create("copy_raw or copy_raw=<color=yellow>all</color> or copy_raw=<color=yellow>key1,key2,...</color>", "Prints and copies object data to clipboard. By default excludes some data for better results.");
-          return ParameterInfo.None;
-        }
+        "copy_raw", index => ParameterInfo.Create("copy_raw=<color=yellow>all</color> or copy_raw=<color=yellow>key1,key2,...</color>", "Prints and copies object data to clipboard. Use without = to copy with the default keys.")
       },
     };
     return baseFetchers;

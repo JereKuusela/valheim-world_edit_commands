@@ -35,10 +35,10 @@ public class TweakRunestoneCommand : TweakCommand
     SupportedOperations.Add("topic", typeof(string));
     SupportedOperations.Add("discover", typeof(string));
 
-    AutoComplete.Add("name", index => index == 0 ? ParameterInfo.Create("name=<color=yellow>text</color>", "Display name. Use _ as the space. No value to reset.") : ParameterInfo.None);
-    AutoComplete.Add("text", index => ParameterInfo.Create("text=<color=yellow>text</color>", "Shown text. Use _ as the space. No value to reset."));
-    AutoComplete.Add("compendium", index => ParameterInfo.Create("compendium=<color=yellow>text</color>", "Entry in the compendium. Use _ as the space. No value to reset. Add new parameter for more entries."));
-    AutoComplete.Add("topic", index => index == 0 ? ParameterInfo.Create("topic=<color=yellow>text</color>", "Show text topic. Use _ as the space. No value to reset.") : ParameterInfo.None);
+    AutoComplete.Add("name", index => index == 0 ? ParameterInfo.Create("name=<color=yellow>text</color>", "Display name. Use _ as the space. Use without = to reset.") : ParameterInfo.None);
+    AutoComplete.Add("text", index => ParameterInfo.Create("text=<color=yellow>text</color>", "Shown text. Use _ as the space. Use without = to reset."));
+    AutoComplete.Add("compendium", index => ParameterInfo.Create("compendium=<color=yellow>text</color>", "Entry in the compendium. Use _ as the space. Add new parameter for more entries. Use without = to reset."));
+    AutoComplete.Add("topic", index => index == 0 ? ParameterInfo.Create("topic=<color=yellow>text</color>", "Show text topic. Use _ as the space. Use without = to reset.") : ParameterInfo.None);
     AutoComplete.Add("discover", index =>
     {
       if (index == 0) return ParameterInfo.LocationIds;

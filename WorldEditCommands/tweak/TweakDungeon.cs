@@ -39,10 +39,10 @@ public class TweakDungeonCommand : TweakCommand
     SupportedOperations.Add("exit_hover", typeof(string));
     SupportedOperations.Add("weather", typeof(string));
 
-    AutoComplete.Add("enter_text", index => index == 0 ? ParameterInfo.Create("enter_text=<color=yellow>text</color>", "Text when entering the dungeon.") : ParameterInfo.None);
-    AutoComplete.Add("enter_hover", index => index == 0 ? ParameterInfo.Create("enter_hover=<color=yellow>text</color>", "Text when entering the dungeon.") : ParameterInfo.None);
-    AutoComplete.Add("exit_text", index => index == 0 ? ParameterInfo.Create("exit_text=<color=yellow>text</color>", "Text when exiting the dungeon.") : ParameterInfo.None);
-    AutoComplete.Add("exit_hover", index => index == 0 ? ParameterInfo.Create("exit_hover=<color=yellow>text</color>", "Text when entering the dungeon.") : ParameterInfo.None);
+    AutoComplete.Add("enter_text", index => index == 0 ? ParameterInfo.Create("enter_text=<color=yellow>text</color>", "Text when entering the dungeon. Use without = to reset.") : ParameterInfo.None);
+    AutoComplete.Add("enter_hover", index => index == 0 ? ParameterInfo.Create("enter_hover=<color=yellow>text</color>", "Hover text when entering the dungeon. Use without = to reset.") : ParameterInfo.None);
+    AutoComplete.Add("exit_text", index => index == 0 ? ParameterInfo.Create("exit_text=<color=yellow>text</color>", "Text when exiting the dungeon. Use without = to reset.") : ParameterInfo.None);
+    AutoComplete.Add("exit_hover", index => index == 0 ? ParameterInfo.Create("exit_hover=<color=yellow>text</color>", "Hover text when exiting the dungeon. Use without = to reset.") : ParameterInfo.None);
     AutoComplete.Add("weather", index => index == 0 ? ParameterInfo.Environments : ParameterInfo.None);
     Init("tweak_dungeon", "Modify dungeons");
   }

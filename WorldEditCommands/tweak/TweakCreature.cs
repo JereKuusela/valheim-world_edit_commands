@@ -75,30 +75,34 @@ public class TweakCreatureCommand : TweakCommand
       AutoComplete.Add("effect", index => [.. Enum.GetNames(typeof(Enum_CLLC_Effect))]);
       AutoComplete.Add("infusion", index => [.. Enum.GetNames(typeof(Enum_CLLC_Infusion))]);
     }
-    AutoComplete.Add("name", index => index == 0 ? ParameterInfo.Create("name=<color=yellow>text</color>", "Display name. Use _ as the space. No value to reset.") : ParameterInfo.None);
+    if (WorldEditCommands.IsSpawnerTweaks)
+    {
+      AutoComplete.Add("name", index => index == 0 ? ParameterInfo.Create("name=<color=yellow>text</color>", "Display name. Use _ as the space. Use without = to reset.") : ParameterInfo.None);
+      AutoComplete.Add("boss", index => ParameterInfo.Create("boss=<color=yellow>true/false</color>", "Sets the boss health bar. Use without = to toggle."));
+      AutoComplete.Add("resistance", index =>
+      {
+        if (index == 0) return [.. Enum.GetNames(typeof(HitData.DamageType))];
+        if (index == 1) return [.. Enum.GetNames(typeof(HitData.DamageModifier))];
+        return ParameterInfo.Create("For additional entries, add more <color=yellow>resistance=...</color> parameters.");
+      });
+      AutoComplete.Add("item", index =>
+      {
+        if (index == 0) return ParameterInfo.ItemIds;
+        if (index == 1) return ParameterInfo.Create("item=id,<color=yellow>chance</color>,minamount,maxamount,flag", "Drop chance.");
+        if (index == 2) return ParameterInfo.Create("item=id,chance,<color=yellow>minamount</color>,maxamount,flag", "Minimum amount.");
+        if (index == 3) return ParameterInfo.Create("item=id,chance,minamount,<color=yellow>maxamount</color>,flag", "Maximum amount.");
+        if (index == 4) return ParameterInfo.Create("item=id,chance,minamount,maxamount,<color=yellow>flag</color>", "Sum up: 1 = star multiplier, 2 = one per player.");
+        return ParameterInfo.Create("For additional entries, add more <color=yellow>item=...</color> parameters.");
+      });
+      AutoComplete.Add("attacks", index => ParameterInfo.ItemIds);
+    }
     AutoComplete.Add("faction", index => index == 0 ? [.. Enum.GetNames(typeof(Character.Faction))] : ParameterInfo.None);
-    AutoComplete.Add("boss", index => ParameterInfo.Create("boss=<color=yellow>true/false</color> ", "Sets the boss health bar. No value to reset."));
-    AutoComplete.Add("tame", index => ParameterInfo.Create("tame=<color=yellow>true/false</color> ", "Sets the tamed status. No value to toggle."));
-    AutoComplete.Add("hunt", index => ParameterInfo.Create("hunt=<color=yellow>true/false</color>", "Sets the extra aggressiveness. No value to toggle."));
-    AutoComplete.Add("level", index => ParameterInfo.Create("level=<color=yellow>number</color>", "Sets the level (level 1 = 0 star)"));
+    AutoComplete.Add("tame", index => ParameterInfo.Create("tame=<color=yellow>true/false</color>", "Sets the tamed status. Use without = to toggle."));
+    AutoComplete.Add("hunt", index => ParameterInfo.Create("hunt=<color=yellow>true/false</color>", "Sets the extra aggressiveness. Use without = to toggle."));
+    AutoComplete.Add("level", index => ParameterInfo.Create("level=<color=yellow>number</color>", "Sets the level (level 1 = 0 star)."));
     AutoComplete.Add("health", index => ParameterInfo.Create("health=<color=yellow>number</color>", "Sets the health."));
-    AutoComplete.Add("damage", index => ParameterInfo.Create("damage=<color=yellow>number</color>", "Sets the damage multiplier."));
-    AutoComplete.Add("resistance", index =>
-    {
-      if (index == 0) return [.. Enum.GetNames(typeof(HitData.DamageType))];
-      if (index == 1) return [.. Enum.GetNames(typeof(HitData.DamageModifier))];
-      return ParameterInfo.Create("For additional entries, add more <color>resistance=...</color> parameters.");
-    });
-    AutoComplete.Add("item", index =>
-    {
-      if (index == 0) return ParameterInfo.ItemIds;
-      if (index == 1) return ParameterInfo.Create("item=id,<color=yellow>chance</color>,minamount,maxamount,flag", "Drop chance.");
-      if (index == 2) return ParameterInfo.Create("item=id,chance,<color=yellow>minamount</color>,maxamount,flag", "Minimum amount.");
-      if (index == 3) return ParameterInfo.Create("item=id,chance,minamount,<color=yellow>maxamount</color>,flag", "Maximum amount.");
-      if (index == 4) return ParameterInfo.Create("item=id,chance,minamount,maxamount,<color=yellow>flag</color>", "Sum up: 1 = star multiplier, 2 = one per player.");
-      return ParameterInfo.Create("For additional entries, add more <color>item=...</color> parameters.");
-    });
-    AutoComplete.Add("attacks", index => ParameterInfo.ItemIds);
+    AutoComplete.Add("damage", index => ParameterInfo.Create("damage=<color=yellow>number</color>", "Sets the damage multiplier. Use without = to reset."));
+    SingleForm = ["health", "level"];
     Init("tweak_creature", "Modify creatures");
   }
 }

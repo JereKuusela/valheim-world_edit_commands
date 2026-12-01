@@ -7,37 +7,7 @@ public class ObjectAutoComplete : SharedObjectAutoComplete
   public List<string> NamedParameters;
   public ObjectAutoComplete()
   {
-    NamedParameters = WithSharedParameters([
-      "wild",
-      "info",
-      "sleep",
-      "id",
-      "ignore",
-      "move",
-      "rotate",
-      "remove",
-      "origin",
-      "visual",
-      "fuel",
-      "prefab",
-      "center",
-      "circle",
-      "respawn",
-      "from",
-      "rect",
-      "angle",
-      "creator",
-      "chance",
-      "type",
-      "connect",
-      "status",
-      "components",
-      "match",
-      "unmatch",
-      "filter",
-      "copy"
-    ]);
-    AutoComplete.Register(ObjectCommand.Name, index => NamedParameters, WithSharedFetchers(new() {
+    var fetchers = WithSharedFetchers(new() {
       {
         "status", index => {
           if (index == 0) return ParameterInfo.StatusEffects;
@@ -50,28 +20,31 @@ public class ObjectAutoComplete : SharedObjectAutoComplete
         "type", index => ParameterInfo.Components
       },
       {
-        "connect", index => ParameterInfo.Flag("Connect")
+        "connect", index => ParameterInfo.Create("connect=<color=yellow>id1,id2,...</color>", "Includes connected structures with the given ids. Use without = to include entire structures.")
       },
       {
-        "mirror", index => ParameterInfo.Flag("Mirror")
+        "mirror", index => ParameterInfo.Flag("Mirror", "Mirrors the objects.")
       },
       {
-        "components", index => ParameterInfo.Flag("Components")
+        "components", index => ParameterInfo.Flag("Components", "Prints components.")
       },
       {
-        "respawn", index => ParameterInfo.Flag("Respawn")
+        "respawn", index => ParameterInfo.Flag("Respawn", "Respawns loot containers, pickables and spawn points.")
       },
       {
-        "wild", index => ParameterInfo.Flag("Wild")
+        "tame", index => ParameterInfo.Flag("Tame", "Makes the creature tame.")
       },
       {
-        "remove", index => ParameterInfo.Flag("Remove")
+        "wild", index => ParameterInfo.Flag("Wild", "Makes the creature wild.")
       },
       {
-        "sleep", index => ParameterInfo.Flag("Sleep")
+        "remove", index => ParameterInfo.Flag("Remove", "Removes objects.")
       },
       {
-        "info", index => ParameterInfo.Flag("info")
+        "sleep", index => ParameterInfo.Flag("Sleep", "Makes the creature sleep.")
+      },
+      {
+        "info", index => ParameterInfo.Flag("Info", "Prints information.")
       },
       {
         "id", index => ParameterInfo.Ids
@@ -83,7 +56,15 @@ public class ObjectAutoComplete : SharedObjectAutoComplete
         "prefab", index => index == 0 ? ParameterInfo.ObjectIds : ParameterInfo.None
       },
       {
-        "fuel", index => index == 0 ? ParameterInfo.Create("fuel", "number", "Sets or gets the fuel amount.") : ParameterInfo.None
+        "durability",
+        index => index == 0 ? ParameterInfo.Create("durability", "number", "Sets current durability/health (+ maximum health for creatures). Use without = to reset.") : ParameterInfo.None
+      },
+      {
+        "health",
+        index => index == 0 ? ParameterInfo.CreateWithMinMax("health", "number", "Sets current durability/health (+ maximum health for creatures). Use without = to reset.") : ParameterInfo.None
+      },
+      {
+        "fuel", index => index == 0 ? ParameterInfo.Create("fuel", "number", "Sets the fuel amount. Use without = to print.") : ParameterInfo.None
       },
       {
         "move", index => ParameterInfo.FRU("move", "Movement offset based on the player rotation (unless origin is given)", index)
@@ -97,11 +78,11 @@ public class ObjectAutoComplete : SharedObjectAutoComplete
       },
       {
         "center",
-        index => ParameterInfo.XZY("center", "Overrides the player position. For <color=yellow>rotate</color> sets also the rotation center point.", index)
+        index => ParameterInfo.XZY("center", "Overrides the player position. For <color=yellow>rotate</color> sets also the rotation center point. Use without = to center on the player", index)
       },
       {
         "from",
-        index => ParameterInfo.XZY("center", "Overrides the player position. For <color=yellow>rotate</color> sets also the rotation center point.", index)
+        index => ParameterInfo.XZY("from", "Overrides the player position. For <color=yellow>rotate</color> sets also the rotation center point", index)
       },
       {
         "visual", index => VisualAutoComplete("visual", index)
@@ -131,7 +112,7 @@ public class ObjectAutoComplete : SharedObjectAutoComplete
       },
       {
         "creator",
-        index => index == 0 ? ParameterInfo.Create("creator=<color=yellow>player ID</color>", "Sets creator of objects (0 for no creator).") : ParameterInfo.None
+        index => index == 0 ? ParameterInfo.Create("creator=<color=yellow>player ID</color>", "Sets creator of objects (0 for no creator). Use without = to clear.") : ParameterInfo.None
       },
       {
         "chance",
@@ -147,8 +128,11 @@ public class ObjectAutoComplete : SharedObjectAutoComplete
         "filter", DataAutoComplete.Filter
       },
       {
-        "copy", index => ParameterInfo.Flag("copy")
+        "copy", index => ParameterInfo.Flag("Copy", "Copies the id to clipboard.")
       }
-    }));
+    });
+    NamedParameters = [.. fetchers.Keys, "ammoType=", "center=", "connect=", "creator=", "distant=", "durability=", "fuel=", "health=", "persist="];
+    NamedParameters.Sort();
+    AutoComplete.Register(ObjectCommand.Name, index => NamedParameters, fetchers);
   }
 }

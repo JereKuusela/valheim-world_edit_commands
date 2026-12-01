@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using ServerDevcommands;
 namespace WorldEditCommands;
 using NamedOptionsFetchers = Dictionary<string, Func<int, List<string>>>;
@@ -13,52 +12,17 @@ public class SharedObjectAutoComplete
     return ParameterInfo.None;
   }
 
-  public static List<string> WithSharedParameters(List<string> parameters)
-  {
-    List<string> namedParameters = [
-      "baby",
-      "durability",
-      "tame",
-      "left_hand",
-      "right_hand",
-      "helmet",
-      "chest",
-      "shoulders",
-      "legs",
-      "utility",
-      "radius",
-      "health",
-      "stars",
-      "level",
-      "scale",
-      "model",
-      "damage",
-      "ammo",
-      "ammoType",
-      "field",
-      "f",
-      "par",
-      "persist",
-      "distant"
-    ];
-    parameters.AddRange(namedParameters);
-    return [.. parameters.Distinct().OrderBy(s => s)];
-  }
   public static NamedOptionsFetchers WithSharedFetchers(NamedOptionsFetchers fetchers)
   {
     NamedOptionsFetchers baseFetchers = new() {
       {
-        "tame",
-        index => index == 0 ? ParameterInfo.Create("tame=<color=yellow>true/false</color> or no value for default.", "Sets is the creature tamed.") : ParameterInfo.None
+        "baby", index => ParameterInfo.Flag("Baby", "Disables the growth of offspring.")
       },
       {
-        "baby", index => ParameterInfo.Flag("Baby")
+        "persist", index => index == 0 ? ParameterInfo.Create("persist=<color=yellow>true/false</color>", "Sets if the object is saved to the world file. Use without = to enable.") : ParameterInfo.None
       },
       {
-        "persist", index => index == 0 ? ParameterInfo.Create("persist=<color=yellow>true/false</color>.", "Sets if the object is saved to the world file.") : ParameterInfo.None
-      },
-      {
-        "distant", index => index == 0 ? ParameterInfo.Create("distant=<color=yellow>true/false</color> or no value for default.", "Sets if the object is loaded from further distance than normally.") : ParameterInfo.None
+        "distant", index => index == 0 ? ParameterInfo.Create("distant=<color=yellow>true/false</color>", "Sets if the object is loaded from further distance than normally. Use without = to enable.") : ParameterInfo.None
       },
       {
         "left_hand",
