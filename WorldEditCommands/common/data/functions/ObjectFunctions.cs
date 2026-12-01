@@ -16,6 +16,15 @@ public partial class ObjectFunctions(string prefab, string[] args, ZDO zdo) : Fu
   partial void GetHostValueFunction(string key, string value, string defaultValue, ref string? result);
 
   private List<ItemRecord>? inventory;
+  private ObjectFunctions? inventorySource;
+
+  // Keep the lazy inventory snapshot on the source context.
+  internal ObjectFunctions CopyWithSharedInventory()
+  {
+    var copy = (ObjectFunctions)MemberwiseClone();
+    copy.inventorySource = inventorySource ?? this;
+    return copy;
+  }
 
   // Lets other function sets delegate to this one.
   public string? Resolve(string key, string defaultValue) => GetFunction(key, defaultValue);
@@ -174,6 +183,7 @@ public partial class ObjectFunctions(string prefab, string[] args, ZDO zdo) : Fu
 
   private void LoadInventory()
   {
-    inventory ??= ItemDataHelper.Load(zdo);
+    var source = inventorySource ?? this;
+    inventory = source.inventory ??= ItemDataHelper.Load(zdo);
   }
 }
