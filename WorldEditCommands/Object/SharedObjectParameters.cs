@@ -112,25 +112,25 @@ public class SharedObjectParameters
         var type = FieldAutoComplete.GetType(component, field, zdoField);
         var key = zdoField ? field : $"{component}.{field}";
         if (type == typeof(int))
-          Fields.Add(key, Parse.Int(fieldValue));
+          Fields[key] = Parse.Int(fieldValue);
         else if (type == typeof(long))
-          Fields.Add(key, long.Parse(fieldValue));
+          Fields[key] = Parse.Long(fieldValue);
         else if (type == typeof(float))
-          Fields.Add(key, Parse.Float(fieldValue));
+          Fields[key] = Parse.Float(fieldValue);
         else if (type == typeof(string))
-          Fields.Add(key, fieldValue);
+          Fields[key] = fieldValue;
         else if (type == typeof(bool))
-          Fields.Add(key, Parse.BoolNull(fieldValue) == true ? 1 : 0);
+          Fields[key] = Parse.BoolNull(fieldValue) == true ? 1 : 0;
         else if (type == typeof(Vector3))
-          Fields.Add(key, Parse.VectorXZY(values, 2));
+          Fields[key] = Parse.VectorXZY(values, 2);
         else if (type == typeof(Quaternion))
-          Fields.Add(key, Parse.AngleYXZ(values, 2));
+          Fields[key] = Parse.AngleYXZ(values, 2);
         else if (type == typeof(GameObject) || type == typeof(ItemDrop) || type == typeof(EffectList))
-          Fields.Add(key, fieldValue);
+          Fields[key] = fieldValue;
         else if (type == typeof(ObjectHash) || type == typeof(LocationHash) || type == typeof(RoomHash))
-          Fields.Add(key, ZdoHelper.Hash(fieldValue));
+          Fields[key] = ZdoHelper.Hash(fieldValue);
         else if (type.IsEnum)
-          Fields.Add(key, ToEnum(type, fieldValue));
+          Fields[key] = ToEnum(type, fieldValue);
         else if (type == typeof(void))
           throw new InvalidOperationException($"Field {key} of component {component} is not supported.");
         else

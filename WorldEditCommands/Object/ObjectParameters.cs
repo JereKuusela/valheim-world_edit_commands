@@ -22,6 +22,14 @@ public class ObjectParameters : SharedObjectParameters
   public Range<float>? StatusDuration;
   public Range<float>? StatusIntensity;
 
+  private static readonly HashSet<string> ValueOperations = [
+    "ammo",
+    "damage",
+    "level",
+    "model",
+    "scale",
+    "stars"
+  ];
   public static HashSet<string> SupportedOperations = [
     "status",
     "health",
@@ -79,6 +87,8 @@ public class ObjectParameters : SharedObjectParameters
       {
         if (name != "field" && name != "f" && Operations.Contains(name))
           throw new InvalidOperationException($"Operation {name} used multiple times.");
+        if (split.Length < 2 && ValueOperations.Contains(name))
+          throw new InvalidOperationException($"Missing value for {name}.");
         Operations.Add(name);
       }
       if (name == "mirror") Selection.Center ??= Selection.From;
@@ -101,7 +111,7 @@ public class ObjectParameters : SharedObjectParameters
         Creator = Parse.Long(value, 0L);
       if (name == "status")
       {
-        StatusName = values[0];
+        StatusName = Parse.String(values, 0);
         StatusDuration = Parse.FloatRange(values, 1, 60);
         StatusIntensity = Parse.FloatRange(values, 2, 100);
       }
