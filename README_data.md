@@ -356,6 +356,8 @@ If the object is missing the data value, its default value is used.
 
 For numerical values, the default value is 0. For strings, the default value is an empty string.
 
+When reading stored integers as Booleans (including packed item integers), any nonzero value is true, matching Valheim's native Boolean reader. Negative stored integers previously matched Boolean false and now match true instead. Use an integer filter for positive-only comparisons.
+
 This mostly works as expected but there are special cases like creature level.
 
 For creatures, both levels 0 and 1 are considered as level 1. So simply matching with either of the value may not work correctly.
