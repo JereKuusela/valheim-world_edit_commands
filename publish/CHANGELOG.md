@@ -1,7 +1,12 @@
 - v1.87
   - Adds new command `spawn_vegetation` to spawn vegetation with the world generation rules.
-  - Custom vegetation presets can be defined in `config/vegetation` yaml files.
   - Adds new parameters `rect` and `angle` to commands `spawn_object` and `spawn_blueprint`.
+  - Custom vegetation presets can be defined in `config/vegetation` yaml files.
+  - Fixes `object` command not showing errors for missing or empty values. Thanks Zeall!
+  - Fixes many `tweak_*` commands not showing errors for missing or empty values. Thanks Zeall!
+  - Fixes missing or wrong autocomplete information for all commands. Thanks Zeall!
+  - Fixes `tweak_object creator=` not working. Thanks Zeall!
+  - Fixes `tweak_spawnpoint triggernoise=` not working. Thanks Zeall!
 
 - v1.86
   - Adds new parameter `filter` to commands `data` and `object` to support data based filtering. Thanks Zeall!
