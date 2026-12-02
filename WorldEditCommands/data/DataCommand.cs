@@ -31,7 +31,7 @@ public class DataCommand
     if (operation == "dump")
     {
       if (value == null || value == "")
-        throw new InvalidOperationException("Save: Missing data entry name.");
+        throw new InvalidOperationException("Dump: Missing data entry name.");
       DataLoading.Save(AddDefaultFields(view.GetZDO(), new PlainDataEntry(view.GetZDO())), value, false, true);
       return $"¤ data saved.";
     }
@@ -96,9 +96,9 @@ public class DataCommand
       {
         var split = str.Split([','], 3);
         if (split.Length < 2)
-          throw new InvalidOperationException($"Set: Missing value for {split[0]}.");
+          throw new InvalidOperationException($"Set: Missing key for {split[0]}.");
         if (split.Length < 3)
-          throw new InvalidOperationException($"Set: Missing key for {split[1]}.");
+          throw new InvalidOperationException($"Set: Missing value for {split[1]}.");
         var type = split[0].ToLowerInvariant();
         var keyName = split[1];
         var key = ZdoHelper.Hash(keyName);

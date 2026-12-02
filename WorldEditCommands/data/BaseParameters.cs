@@ -60,6 +60,8 @@ public abstract class BaseParameters(Dictionary<string, Type> supportedOperation
     {
       if (type == typeof(int))
         Operations[name] = Parse.Int(value);
+      else if (type == typeof(long))
+        Operations[name] = Parse.Long(value);
       else if (type == typeof(float))
         Operations[name] = Parse.Float(value);
       else if (type == typeof(bool))

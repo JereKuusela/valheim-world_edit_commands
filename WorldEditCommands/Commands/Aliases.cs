@@ -11,7 +11,7 @@ public class AliasesCommand
       {
         args.Context.TryRunCommand($"alias move");
         args.Context.TryRunCommand($"alias rotate");
-        args.Context.TryRunCommand($"alias scal");
+        args.Context.TryRunCommand($"alias scale");
         args.Context.TryRunCommand($"alias stars");
         args.Context.TryRunCommand($"alias health");
         args.Context.TryRunCommand($"alias remove");
@@ -31,7 +31,7 @@ public class AliasesCommand
         args.Context.TryRunCommand($"alias rotate object rotate={sub},{sub} radius={sub} id={sub}");
         args.Context.TryRunCommand($"alias scale object scale={sub} radius={sub} id={sub}");
         args.Context.TryRunCommand($"alias stars object stars={sub} radius={sub} id={sub}");
-        args.Context.TryRunCommand($"alias health object stars={sub} radius={sub} id={sub}");
+        args.Context.TryRunCommand($"alias health object health={sub} radius={sub} id={sub}");
         args.Context.TryRunCommand($"alias remove object remove={sub} radius={sub} id={sub}");
         args.Context.TryRunCommand($"alias change_helmet object helmet={sub} radius={sub} id={sub}");
         args.Context.TryRunCommand($"alias change_left object left_hand={sub} radius={sub} id={sub}");

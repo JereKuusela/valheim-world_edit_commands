@@ -170,7 +170,7 @@ public static class TweakActions
   {
     var number = GrowthNumber(value);
     Actions.SetInt(view, number, Hash.Growth);
-    var time = number < 0 ? ZNet.instance.GetTime().Ticks : DateTime.MaxValue.Ticks / 2L;
+    var time = number == 0 ? ZNet.instance.GetTime().Ticks : DateTime.MaxValue.Ticks / 2L;
     view.GetZDO().Set(Hash.PlantTime, time);
     return $"¤ growth set to {Print(value)}.";
   }
@@ -389,9 +389,14 @@ public static class TweakActions
   }
   public static string Spawns(ZNetView view, string[] value)
   {
-    if (value.Length > 4 && !Parse.TryFloat(value[4], out _))
-      value[4] = DataHelper.Base64([], value[4]);
-    var str = value.Length == 0 ? null : string.Join("|", value);
+    var entries = value.Select(entry =>
+    {
+      var split = entry.Split(',');
+      if (split.Length > 4 && !Parse.TryFloat(split[4], out _))
+        split[4] = DataHelper.Base64([], split[4]);
+      return string.Join(",", split);
+    });
+    var str = value.Length == 0 ? null : string.Join("|", entries);
     Actions.SetString(view, str, Hash.SpawnSpawnArea);
     return $"¤ spawn prefabs set to {Print(str)}.";
   }
@@ -525,11 +530,13 @@ public static class TweakActions
 
   public static string Level(ZNetView view, int? value)
   {
+    if (value == null) return "Skipped: Missing level value.";
     Actions.SetInt(view, value, Hash.Level);
     return $"¤ level set to {Print(value)}.";
   }
   public static string Health(ZNetView view, float? value)
   {
+    if (value == null) return "Skipped: Missing health value.";
     Actions.SetFloat(view, value, Hash.Health);
     return $"¤ health set to {Print(value)}.";
   }

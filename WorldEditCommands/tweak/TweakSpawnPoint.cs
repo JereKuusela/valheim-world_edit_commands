@@ -59,6 +59,7 @@ public class TweakSpawnPointCommand : TweakCommand
     SupportedOperations.Add("spawncondition", typeof(int));
     SupportedOperations.Add("levelchance", typeof(float));
     SupportedOperations.Add("triggerdistance", typeof(float));
+    SupportedOperations.Add("triggernoise", typeof(float));
     SupportedOperations.Add("respawn", typeof(float));
     SupportedOperations.Add("spawnhealth", typeof(float));
     SupportedOperations.Add("spawn", typeof(string));
