@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Data;
 using ServerDevcommands;
@@ -46,26 +47,29 @@ public class SpawnBlueprintCommand
 
   public SpawnBlueprintCommand()
   {
-    AutoComplete.Register(Name, index => index == 0 ? BlueprintCache.GetNames().ToList() :
-      ["amount", "angle", "data", "from", "pos", "radius", "rect", "refPlayer", "refRot", "rot", "scale", "to"], new()
+    Dictionary<string, Func<int, List<string>>> fetchers = new()
       {
         { "amount", index => index == 0 ? ParameterInfo.CreateWithMinMax("amount", "integer", "Number of blueprint copies.") : ParameterInfo.None },
         { "angle", index => index == 0 ? ParameterInfo.Create("angle=<color=yellow>degrees</color>", "Direction of the rectangle when used with <color=yellow>rect</color>.") : ParameterInfo.None },
         { "data", index => DataLoading.DataKeys },
         { "from", index => ParameterInfo.XZY("from", "Overrides the player position", index) },
+        { "par", index => index == 0 ? DataAutoComplete.GetDataParameters() : ParameterInfo.Create("par=key,<color=yellow>value</color>", "Value of the parameter.") },
         { "pos", index => ParameterInfo.FRU("pos", "Offset from the reference position", index) },
         { "radius", index => index == 0 ? ParameterInfo.CreateWithMinMax("radius", "number", "Placement radius for blueprint copies.") : ParameterInfo.None },
         { "refPlayer", index => index == 0 ? ParameterInfo.PlayerNames : ParameterInfo.None },
         {
           "rect",
-          index => index == 0 ? ParameterInfo.Create("rect=<color=yellow>width</color>,depth", "Places copies inside a rectangle (half sizes). Ranges make a frame.")
+          index => index == 0 ? ParameterInfo.Create("rect=<color=yellow>size</color> or rect=<color=yellow>width</color>,depth", "Places copies inside a rectangle (half sizes). Ranges make a frame.")
             : index == 1 ? ParameterInfo.Create("rect=width,<color=yellow>depth</color>", "Places copies inside a rectangle (half sizes).") : ParameterInfo.None
         },
         { "refRot", index => ParameterInfo.YawRollPitch("refRot", "Overrides the player rotation", index) },
         { "rot", index => ParameterInfo.YawRollPitch("rot", "Rotation from the reference rotation", index) },
         { "scale", index => ParameterInfo.Scale("scale", "Scale of the blueprint pieces", index) },
         { "to", index => ParameterInfo.XZY("to", "End position for multiple copies", index) }
-      });
+      };
+    List<string> namedParameters = [.. fetchers.Keys];
+    namedParameters.Sort();
+    AutoComplete.Register(Name, index => index == 0 ? BlueprintCache.GetNames().ToList() : namedParameters, fetchers);
     Helper.Command(Name, "Spawns blueprint objects", args =>
     {
       Helper.ArgsCheck(args, 2, "Missing blueprint name.");

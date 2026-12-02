@@ -117,20 +117,21 @@ public class TweakObjectCommand : TweakCommand
     SupportedOperations.Add("destroyeffect", typeof(string[]));
 
     AutoComplete.Add("component", index => Components);
-    AutoComplete.Add("status", index => index == 0 ? ParameterInfo.Create("status=<color=yellow>radius</color>,id,playeronly", "Adds status area.") : index == 1 ? ParameterInfo.StatusEffects : ParameterInfo.None);
-    AutoComplete.Add("effect", index => index == 0 ? ParameterInfo.Create("effect=<color=yellow>radius</color>,id,playeronly", "Adds effect area.") : ParameterInfo.EffectAreas);
-    AutoComplete.Add("weather", index => index == 0 ? ParameterInfo.Create("weather=<color=yellow>radius</color>,id,instant,dungeon", "Adds weather area.") : index == 1 ? ParameterInfo.Environments : index == 2 ? ParameterInfo.Create("weather=radius,id,<color=yellow>instant</color>,dungeon", "If given, the weather is changed instantly.") : ParameterInfo.None);
-    AutoComplete.Add("event", index => index == 0 ? ParameterInfo.Create("event=<color=yellow>radius</color>,id", "Adds event area.") : index == 1 ? ParameterInfo.Events : ParameterInfo.None);
-    AutoComplete.Add("collision", index => ParameterInfo.Create("collision=<color=yellow>true/false</color> or no value to toggle.", "Sets object collision."));
+    AutoComplete.Add("status", index => index == 0 ? ParameterInfo.Create("status=<color=yellow>radius</color>,id,playeronly", "Adds status area. Use without = to reset.") : index == 1 ? ParameterInfo.StatusEffects : index == 2 ? ParameterInfo.Create("status=radius,id,<color=yellow>playeronly</color>", "1 = only affects players.") : ParameterInfo.None);
+    AutoComplete.Add("effect", index => index == 0 ? ParameterInfo.Create("effect=<color=yellow>radius</color>,id,playeronly", "Adds effect area. Use without = to reset.") : ParameterInfo.EffectAreas);
+    AutoComplete.Add("weather", index => index == 0 ? ParameterInfo.Create("weather=<color=yellow>radius</color>,id,instant,dungeon", "Adds weather area. Use without = to reset.") : index == 1 ? ParameterInfo.Environments : index == 2 ? ParameterInfo.Create("weather=radius,id,<color=yellow>instant</color>,dungeon", "If given, the weather is changed instantly.") : index == 3 ? ParameterInfo.Environments : ParameterInfo.None);
+    AutoComplete.Add("event", index => index == 0 ? ParameterInfo.Create("event=<color=yellow>radius</color>,id", "Adds event area. Use without = to reset.") : index == 1 ? ParameterInfo.Events : ParameterInfo.None);
+    AutoComplete.Add("collision", index => ParameterInfo.Create("collision=<color=yellow>true/false</color>", "Sets object collision. Use without = to toggle."));
     AutoComplete.Add("fall", index => index == 0 ? FallTypes : ParameterInfo.None);
-    AutoComplete.Add("show", index => ParameterInfo.Create("show=<color=yellow>true/false</color> or no value to toggle.", "Sets object visibility."));
-    AutoComplete.Add("interact", index => ParameterInfo.Create("interact=<color=yellow>true/false</color> or no value to toggle.", "Sets object interactability."));
+    AutoComplete.Add("show", index => ParameterInfo.Create("show=<color=yellow>true/false</color>", "Sets object visibility. Use without = to toggle."));
+    AutoComplete.Add("interact", index => ParameterInfo.Create("interact=<color=yellow>true/false</color>", "Sets object interactability. Use without = to toggle."));
     AutoComplete.Add("wear", index => index == 0 ? Wears : ParameterInfo.None);
     AutoComplete.Add("growth", index => index == 0 ? Growths : ParameterInfo.None);
     AutoComplete.Add("water", index => index == 0 ? Waters : ParameterInfo.XZY("water", "Scale", index - 1));
-    AutoComplete.Add("creator", index => index == 0 ? ParameterInfo.Create("creator=<color=yellow>player ID</color>", "Sets creator of objects (0 for no creator).") : ParameterInfo.None);
-    AutoComplete.Add("destroy", index => index == 0 ? ParameterInfo.Create("destroy=<color=yellow>seconds</color>", "Timed destruction after seconds.") : ParameterInfo.None);
+    AutoComplete.Add("creator", index => ParameterInfo.Flag("Creator", "Clears the creator of objects."));
+    AutoComplete.Add("destroy", index => index == 0 ? ParameterInfo.Create("destroy=<color=yellow>seconds</color>", "Timed destruction after seconds. Use without = to reset.") : ParameterInfo.None);
     AutoComplete.Add("destroyeffect", index => TweakAutoComplete.Effect("destroyeffect", index));
+    SingleForm = ["creator"];
     Init("tweak_object", "Modify objects");
   }
 }

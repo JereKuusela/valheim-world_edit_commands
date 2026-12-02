@@ -1,25 +1,13 @@
+using System;
 using System.Collections.Generic;
 using ServerDevcommands;
 namespace WorldEditCommands;
 public class SpawnLocationAutoComplete
 {
-  public List<string> NamedParameters = [
-    "seed",
-    "dungeonSeed",
-    "pos",
-    "rot",
-    "from",
-    "refRot",
-    "center"
-  ];
+  public List<string> NamedParameters;
   public SpawnLocationAutoComplete()
   {
-    NamedParameters.Sort();
-    AutoComplete.Register(SpawnLocationCommand.Name, index =>
-    {
-      if (index == 0) return ParameterInfo.LocationIds;
-      return NamedParameters;
-    }, new() {
+    Dictionary<string, Func<int, List<string>>> fetchers = new() {
       {
         "seed",
         index => index == 0 ? ParameterInfo.Create("seed", "integer", "Sets the location appearance (if randomized).") : ParameterInfo.None
@@ -30,7 +18,7 @@ public class SpawnLocationAutoComplete
       },
       {
         "pos",
-        index => ParameterInfo.XZY("pos", "Offset from the player / reference position", index)
+        index => ParameterInfo.FRU("pos", "Offset from the player / reference position", index)
       },
       {
         "from",
@@ -42,13 +30,16 @@ public class SpawnLocationAutoComplete
       },
       {
         "center",
-        index => index == 0 ? ParameterInfo.Create("center", "Moves the location inside its zone (like the base game).") : ParameterInfo.None
+        index => ParameterInfo.Flag("Center", "Moves the location inside its zone (like the base game).")
       },
       {
         "refRot",
         index => index == 0 ? ParameterInfo.Create("refRot", "degrees", "Overrides the reference rotation (player's rotation).") : ParameterInfo.None
       }
-    });
+    };
+    NamedParameters = [.. fetchers.Keys];
+    NamedParameters.Sort();
+    AutoComplete.Register(SpawnLocationCommand.Name, index => index == 0 ? ParameterInfo.LocationIds : NamedParameters, fetchers);
   }
 }
 

@@ -36,13 +36,13 @@ public class TweakFermenterCommand : TweakCommand
     SupportedOperations.Add("useeffect", typeof(string[]));
     SupportedOperations.Add("outputeffect", typeof(string[]));
 
-    AutoComplete.Add("speed", index => index == 0 ? ParameterInfo.Create("speed=<color=yellow>number</color>", "Conversion speed in seconds. No value to reset.") : ParameterInfo.None);
+    AutoComplete.Add("speed", index => index == 0 ? ParameterInfo.Create("speed=<color=yellow>number</color>", "Conversion speed in seconds. Use without = to reset.") : ParameterInfo.None);
     AutoComplete.Add("conversion", index =>
     {
       if (index == 0) return ParameterInfo.ItemIds;
       if (index == 1) return ParameterInfo.ItemIds;
       if (index == 2) return ParameterInfo.Create("conversion=from,to,<color=yellow>amount</color>", "Amount of output.");
-      return ParameterInfo.Create("For additional entries, add more <color>conversion=...</color> parameters.");
+      return ParameterInfo.Create("For additional entries, add more <color=yellow>conversion=...</color> parameters.");
     });
     AutoComplete.Add("inputeffect", index => TweakAutoComplete.Effect("inputeffect", index));
     AutoComplete.Add("useeffect", index => TweakAutoComplete.Effect("useeffect", index));

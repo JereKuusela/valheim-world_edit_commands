@@ -103,12 +103,15 @@ public abstract class TweakCommand
   }
   public Dictionary<string, Type> SupportedOperations = [];
   public Dictionary<string, Func<int, List<string>>> AutoComplete = [];
+  protected List<string> SingleForm = [];
 
   private TweakParameters Parameters = new([]);
   protected void Init(string name, string description)
   {
-    var namedParameters = TweakAutoComplete.WithFilters(AutoComplete.Keys.ToList());
-    ServerDevcommands.AutoComplete.Register(name, index => namedParameters, TweakAutoComplete.WithFilters(AutoComplete));
+    var fetchers = TweakAutoComplete.WithFilters(AutoComplete);
+    List<string> namedParameters = [.. fetchers.Keys, .. AutoComplete.Keys.Except(SingleForm).Select(key => $"{key}="), "connect="];
+    namedParameters.Sort();
+    ServerDevcommands.AutoComplete.Register(name, index => namedParameters, fetchers);
     Helper.Command(name, description, (args) =>
     {
       Parameters = new(SupportedOperations);

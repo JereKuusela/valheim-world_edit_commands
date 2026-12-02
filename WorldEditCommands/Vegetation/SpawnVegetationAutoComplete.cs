@@ -6,27 +6,11 @@ namespace WorldEditCommands;
 
 public class SpawnVegetationAutoComplete
 {
-  public List<string> NamedParameters = [
-    "radius",
-    "rect",
-    "angle",
-    "from",
-    "refPlayer",
-    "seed",
-    "density",
-    "biome",
-    "check",
-    "nocheck",
-    "type",
-    "id",
-    "ignore",
-    "preset"
-  ];
+  public List<string> NamedParameters;
   public SpawnVegetationAutoComplete()
   {
-    NamedParameters.Sort();
     List<string> checks = [.. SpawnVegetationParameters.CheckNames];
-    AutoComplete.Register(SpawnVegetationCommand.Name, index => NamedParameters, new() {
+    Dictionary<string, Func<int, List<string>>> fetchers = new() {
       {
         "radius",
         index => index == 0 ? ParameterInfo.Create("radius=<color=yellow>number</color>", "Radius of the area. A range like 5-20 makes a ring. Default is 10 meters.") : ParameterInfo.None
@@ -87,7 +71,10 @@ public class SpawnVegetationAutoComplete
         "preset",
         index => VegetationPresets.Names
       },
-    });
+    };
+    NamedParameters = [.. fetchers.Keys];
+    NamedParameters.Sort();
+    AutoComplete.Register(SpawnVegetationCommand.Name, index => NamedParameters, fetchers);
   }
 
   private static List<string> GetIds()
