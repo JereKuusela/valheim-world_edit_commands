@@ -354,9 +354,9 @@ For example `object filter=int,level,2-3 radius=10 info` selects creatures with 
 
 If the object is missing the data value, its default value is used.
 
-For numerical values, the default value is 0. For strings, the default value is an empty string.
+For numerical values, the default value is 0. For strings, the default value is an empty string. For booleans, the default value is false.
 
-When reading stored integers as Booleans (including packed item integers), any nonzero value is true, matching Valheim's native Boolean reader. Negative stored integers previously matched Boolean false and now match true instead. Use an integer filter for positive-only comparisons.
+Note: Booleans are saved as ints. Any non-zero value is considered true.
 
 This mostly works as expected but there are special cases like creature level.
 
