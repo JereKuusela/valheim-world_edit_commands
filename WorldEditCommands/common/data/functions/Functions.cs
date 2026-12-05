@@ -56,6 +56,11 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
   public string Replace(string str) => Replace(str, false, false);
   public string Replace(string str, bool preventInjections, bool allValues)
   {
+    var budget = -1;
+    return Replace(str, preventInjections, allValues, ref budget, false)!;
+  }
+  private string? Replace(string str, bool preventInjections, bool allValues, ref int budget, bool groupMember)
+  {
     StringBuilder parts = new();
     int nesting = 0;
     var start = 0;
@@ -76,7 +81,10 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
         if (nesting == 1)
         {
           var key = str.Substring(start, i - start + 1);
-          var resolved = ResolveFunctions(key, allValues);
+          var remaining = groupMember && budget < 0 ? ConditionGroupBudget : budget;
+          var resolved = ResolveFunctions(key, allValues, ref remaining, groupMember && start == 0 && i == str.Length - 1);
+          if (budget >= 0) budget = remaining;
+          if (resolved == null) return null;
           // Server Devcommands mod supports running commands separated by ';'.
           // This allows injection attacks when players can control function values.
           // For example with player name, chat messages or sign texts.
@@ -94,7 +102,7 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
 
     return parts.ToString();
   }
-  private string ResolveFunctions(string str, bool allValues)
+  private string? ResolveFunctions(string str, bool allValues, ref int budget, bool requireResolution)
   {
     for (int i = 0; i < str.Length; i++)
     {
@@ -103,22 +111,26 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
       i = end;
       var start = str.LastIndexOf("<", end);
       if (start == -1) continue;
+      if (budget == 0)
+        throw new InvalidOperationException("Too many function references in a condition value group.");
+      if (budget > 0) --budget;
       var length = end - start + 1;
-      if (TryReplaceFunction(str.Substring(start, length), allValues, out var resolved))
-      {
-        str = str.Remove(start, length);
-        str = str.Insert(start, resolved);
-        // Resolved could contain functions, so need to recheck the same position.
-        i = start - 1;
-      }
-      else
-      {
-        i = end;
-      }
+      var rawKey = str.Substring(start, length);
+      var resolved = GetFunctionValue(rawKey);
+      var expandedGroup = allValues && resolved == null;
+      resolved ??= expandedGroup ? ResolveConditionValue(rawKey, ref budget) : ResolveValue(rawKey);
+      if (resolved == null || resolved == rawKey) continue;
+
+      if (start == 0 && end == str.Length - 1)
+        requireResolution = false;
+      str = str.Remove(start, length);
+      str = str.Insert(start, resolved);
+      // Group members have already been resolved. Other replacements may contain functions.
+      i = expandedGroup ? start + resolved.Length - 1 : start - 1;
     }
-    return str;
+    return requireResolution ? null : str;
   }
-  private bool TryReplaceFunction(string rawKey, bool allValues, out string? resolved)
+  private string? GetFunctionValue(string rawKey)
   {
     var key = rawKey.Substring(1, rawKey.Length - 2);
     var keyDefault = Parse.Kvp(key, '=');
@@ -129,10 +141,7 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
     else
       key = keyDefault.Key;
 
-    resolved = GetFunction(key, defaultValue);
-    if (resolved == null)
-      resolved = allValues ? ResolveConditionValue(rawKey) : ResolveValue(rawKey);
-    return resolved != rawKey;
+    return GetFunction(key, defaultValue);
   }
 
   protected virtual string? GetFunction(string key, string defaultValue)

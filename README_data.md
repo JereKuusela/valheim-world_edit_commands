@@ -352,11 +352,45 @@ For example `object filter=int,level,2-3 radius=10 info` selects creatures with 
 
 ### Default values
 
-If the object is missing the data value, its default value is used.
+Use `bool` for settings that are true or false, and `int` for whole numbers.
 
-For numerical values, the default value is 0. For strings, the default value is an empty string. For booleans, the default value is false.
+Stored values are read first. If no suitable value is stored on the object, the original prefab setting may be used instead.
 
-Note: Booleans are saved as ints. Any non-zero value is considered true.
+For example, to select creatures that can be aggravated, use:
+
+```
+object filter=bool,MonsterAI.m_aggravatable,true
+```
+
+The following integer filter is problematic (do not use it for this setting):
+
+```
+object filter=int,MonsterAI.m_aggravatable,1
+```
+
+It may work if a value was explicitly stored on the object, but not when reading its original prefab setting.
+
+If a value cannot be read, `filter`, `match` and `unmatch` use the default value for the requested type: `0` for numbers, `false` for Booleans and an empty string for strings. This can also happen when using the wrong data type. A match for `0` or `false` does not necessarily mean that the object has that value.
+
+When troubleshooting unexpected filter results, functions in a dynamic data entry that reads from the target object can help: compare two reads with different explicit default values. An explicit default is used only when the value cannot be read.
+
+For Booleans:
+
+```
+<eq_<bool_MonsterAI.m_aggravatable=true>_<bool_MonsterAI.m_aggravatable=false>> # Returns true for the original prefab setting
+```
+
+For integers:
+
+```
+<eq_<int_MonsterAI.m_aggravatable=1>_<int_MonsterAI.m_aggravatable=0>> # Returns false for the original prefab setting
+```
+
+If the check returns `true`, it means the value could be read (assuming it has not changed between the two checks).
+
+A stored integer value may cause both checks to return `true`.
+
+Changing a stored setting does not necessarily make that change take effect immediately in the game.
 
 This mostly works as expected but there are special cases like creature level.
 

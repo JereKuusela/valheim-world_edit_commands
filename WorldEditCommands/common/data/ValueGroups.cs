@@ -14,6 +14,8 @@ public static class ValueGroups
   private static readonly Dictionary<string, List<string>> ComponentsByPrefab = [];
 
   public static int Count => Groups.Count;
+  // User group lists are rebuilt on reload; default group lists are reused without mutation.
+  internal static Dictionary<int, List<string>> Snapshot() => new(Groups);
   public static int Hash(string group) => group.ToLowerInvariant().GetStableHashCode();
   public static bool Contains(int hash) => Groups.ContainsKey(hash);
   public static bool TryGet(int hash, out List<string> values) => Groups.TryGetValue(hash, out values);
