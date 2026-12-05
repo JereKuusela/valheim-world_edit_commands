@@ -27,8 +27,8 @@ public static partial class ZdoHelper
   }
   public static bool? TryGetBool(ZDO zdo, int hash)
   {
-    if (ItemDataHelper.TryGetInt(zdo, hash, out var packed)) return packed > 0;
-    return ZDOExtraData.s_ints.TryGetValue(zdo.m_uid, out var data) && data.TryGetValue(hash, out var value) ? value > 0 : TryGetBoolField(zdo.m_prefab, hash);
+    if (ItemDataHelper.TryGetInt(zdo, hash, out var packed)) return packed != 0;
+    return ZDOExtraData.s_ints.TryGetValue(zdo.m_uid, out var data) && data.TryGetValue(hash, out var value) ? value != 0 : TryGetBoolField(zdo.m_prefab, hash);
   }
   public static Vector3? TryGetVec(ZDO zdo, int hash) =>
     ZDOExtraData.s_vec3.TryGetValue(zdo.m_uid, out var data) && data.TryGetValue(hash, out var value) ? value : TryGetVecField(zdo.m_prefab, hash);
