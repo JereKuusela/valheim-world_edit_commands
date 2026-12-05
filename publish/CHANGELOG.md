@@ -7,6 +7,9 @@
   - Fixes missing or wrong autocomplete information for all commands. Thanks Zeall!
   - Fixes `tweak_object creator=` not working. Thanks Zeall!
   - Fixes `tweak_spawnpoint triggernoise=` not working. Thanks Zeall!
+  - Fixes zero chance checks being able to trigger very rarely. Thanks Maxime!
+  - Fixes negative integers being treated as false (game considers them true). Thanks Maxime!
+  - Fixes stale prefab cache when value groups are reloaded (could include wrong objects). Thanks Maxime!
 
 - v1.86
   - Adds new parameter `filter` to commands `data` and `object` to support data based filtering. Thanks Zeall!
