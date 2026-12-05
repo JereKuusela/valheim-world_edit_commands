@@ -343,6 +343,9 @@ These parameters can be used to filter the affected objects based on their data.
 The `filter` parameter checks a single data value without a data entry. The format is `filter=type,key,value`.
 
 - Type is `bool`, `float`, `hash`, `int`, `long`, `quat`, `string` or `vec3`.
+  - Use `bool` for true/false values.
+  - Use `int` for whole numbers.
+  - Note: Booleans are saved as ints. Any non-zero value is considered true.
 - Key is a data key name, a number or `Component.field`.
 - Numbers support ranges with `min-max` format.
 - Lists are supported, for example `filter=int,level,1,3`.
@@ -352,7 +355,13 @@ For example `object filter=int,level,2-3 radius=10 info` selects creatures with 
 
 ### Default values
 
-Use `bool` for settings that are true or false, and `int` for whole numbers.
+For numerical values, the default value is 0. For strings, the default value is an empty string. For booleans, the default value is false.
+
+This mostly works as expected but there are special cases like creature level.
+
+For creatures, both levels 0 and 1 are considered as level 1. So simply matching with either of the value may not work correctly.
+
+### Fallback values
 
 Stored values are read first. If no suitable value is stored on the object, the original prefab setting may be used instead.
 
@@ -391,10 +400,6 @@ If the check returns `true`, it means the value could be read (assuming it has n
 A stored integer value may cause both checks to return `true`.
 
 Changing a stored setting does not necessarily make that change take effect immediately in the game.
-
-This mostly works as expected but there are special cases like creature level.
-
-For creatures, both levels 0 and 1 are considered as level 1. So simply matching with either of the value may not work correctly.
 
 ### Invalid values
 
