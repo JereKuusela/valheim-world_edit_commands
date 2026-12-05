@@ -146,7 +146,7 @@ public partial class ItemValue(ItemYaml data)
     RolledStack = Stack?.Get(f) ?? 1;
     return RolledPrefab != 0 && RolledStack != 0;
   }
-  public bool RollChance() => Chance >= 1f || Random.value <= Chance;
+  public bool RollChance() => Chance >= 1f || (Chance > 0f && Random.value <= Chance);
   public bool Roll(Functions f) => RollChance() && RollPrefab(f);
   private bool CanWrite()
   {
