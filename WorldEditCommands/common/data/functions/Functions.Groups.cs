@@ -17,15 +17,22 @@ public partial class Functions
     return value;
   }
 
+  // shortcut: Limit each group expression to 256 lookups; revisit for larger generated expressions.
+  private const int ConditionGroupBudget = 256;
+
   // Condition values can reference value groups, so these are expanded to all values.
-  private static string ResolveConditionValue(string value)
+  private string? ResolveConditionValue(string value, ref int budget)
   {
-    if (!value.StartsWith("<", StringComparison.OrdinalIgnoreCase)) return value;
-    if (!value.EndsWith(">", StringComparison.OrdinalIgnoreCase)) return value;
     var sub = value.Substring(1, value.Length - 2);
-    if (TryGetValuesFromGroup(sub, out var valuesFromGroup))
-      return string.Join(",", valuesFromGroup);
-    return value;
+    if (!TryGetValuesFromGroup(sub, out var valuesFromGroup)) return null;
+    List<string> resolved = [];
+    foreach (var groupValue in valuesFromGroup)
+    {
+      var result = Replace(groupValue, false, true, ref budget, true);
+      if (result != null)
+        resolved.Add(result);
+    }
+    return resolved.Count > 0 ? string.Join(",", resolved) : null;
   }
 
   private static bool TryGetValueFromGroup(string group, out string value)
@@ -44,21 +51,21 @@ public partial class Functions
     return values.Count > 0;
   }
 
-  private static void AddGroupValues(string group, List<string> values, HashSet<int> handled)
+  private static bool AddGroupValues(string group, List<string> values, HashSet<int> handled)
   {
-    if (!handled.Add(ValueGroups.Hash(group))) return;
-    if (!ValueGroups.TryGet(group, out var groupValues)) return;
+    var hash = ValueGroups.Hash(group);
+    if (!ValueGroups.TryGet(hash, out var groupValues)) return false;
+    if (!handled.Add(hash)) return true;
     foreach (var groupValue in groupValues)
     {
       if (groupValue.StartsWith("<", StringComparison.OrdinalIgnoreCase) && groupValue.EndsWith(">", StringComparison.OrdinalIgnoreCase))
       {
         var subGroup = groupValue.Substring(1, groupValue.Length - 2);
-        AddGroupValues(subGroup, values, handled);
+        if (AddGroupValues(subGroup, values, handled))
+          continue;
       }
-      else
-      {
-        values.Add(groupValue);
-      }
+      values.Add(groupValue);
     }
+    return true;
   }
 }
