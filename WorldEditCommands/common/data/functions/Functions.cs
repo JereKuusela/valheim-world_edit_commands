@@ -104,6 +104,8 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
   }
   private string? ResolveFunctions(string str, bool allValues, ref int budget, bool requireResolution)
   {
+    var emptyAt = -1;
+    List<int>? insertedEquals = null;
     for (int i = 0; i < str.Length; i++)
     {
       var end = str.IndexOf(">", i);
@@ -116,11 +118,13 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
       if (budget > 0) --budget;
       var length = end - start + 1;
       var rawKey = str.Substring(start, length);
-      var resolved = GetFunctionValue(rawKey);
+      var resolved = GetFunctionValue(rawKey, start + 1, emptyAt, insertedEquals);
       var expandedGroup = allValues && resolved == null;
       resolved ??= expandedGroup ? ResolveConditionValue(rawKey, ref budget) : ResolveValue(rawKey);
       if (resolved == null || resolved == rawKey) continue;
 
+      emptyAt = string.IsNullOrWhiteSpace(resolved) ? start : -1;
+      insertedEquals = TrackInsertedEquals(insertedEquals, start, end, resolved);
       if (start == 0 && end == str.Length - 1)
         requireResolution = false;
       str = str.Remove(start, length);
@@ -130,11 +134,35 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
     }
     return requireResolution ? null : str;
   }
-  private string? GetFunctionValue(string rawKey)
+  private static List<int>? TrackInsertedEquals(List<int>? positions, int start, int end, string value)
+  {
+    if (positions != null)
+    {
+      var change = value.Length - (end - start + 1);
+      for (var i = positions.Count - 1; i >= 0; i--)
+      {
+        if (positions[i] > end) positions[i] += change;
+        else if (positions[i] >= start) positions.RemoveAt(i);
+      }
+    }
+    if (value.IndexOf('=') < 0) return positions;
+    var nesting = 0;
+    for (var i = 0; i < value.Length; i++)
+    {
+      if (value[i] == '<') nesting++;
+      else if (value[i] == '>' && nesting > 0) nesting--;
+      else if (value[i] == '=' && nesting == 0) (positions ??= []).Add(start + i);
+    }
+    return positions;
+  }
+  private string? GetFunctionValue(string rawKey, int keyStart, int emptyAt, List<int>? insertedEquals)
   {
     var key = rawKey.Substring(1, rawKey.Length - 2);
     var keyDefault = Parse.Kvp(key, '=');
     var defaultValue = keyDefault.Value;
+    var separator = keyStart + keyDefault.Key.Length;
+    if (defaultValue.Length == 0 && emptyAt > separator && insertedEquals?.Contains(separator) != true)
+      return GetFunction(keyDefault.Key, "");
     // Ending with just '=' is probably a base64 encoded value.
     if (defaultValue.All(c => c == '='))
       defaultValue = "";
