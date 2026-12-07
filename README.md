@@ -323,6 +323,7 @@ Following parameters are available:
   - `level` without a value follows the route height. Points without the y coordinate use the ground height.
   - `angle`, `offset`, `slope` and `step` are not supported.
 - `point=x,z,y` or `p=x,z,y`: Adds a point to the route (use multiple times). The route starts at the first point. If `from` is given, it is used as the first point.
+- `base=meters`: Goes past the dig limit by placing hidden terrain modifiers (`digg_v2`) as the base and fitting the exact heights on top with the regular terrain. The value is the maximum difference left for the regular terrain (default 3 meters), so players can still dig about 8 minus this value. Previous base objects fully inside the area are replaced. Can't be used with `reset`.
 - `raise=meters`: Raises terrain by X meters. Same as `lower` when a negative value is used.
 - `rect=width,depth` or `rect=min-max,min-max`: Determines the size of the affected terrain.
 - `reset`: Resets terrain height and paint changes. Ignores `smooth` parameter.
@@ -381,6 +382,8 @@ Setting a very high health like 1E30 will make objects invulnerable. This is bec
 ### Dig limit
 
 This mod doesn't unlock the terrain dig limit so all changes will still be capped by the limit (default is +- 8 meters). However the `terrain` command should be compatible with any mods affecting the dig limit.
+
+The `base` parameter works around the limit by placing terrain modifiers that level the ground without the limit. Paint is only applied by the command itself. Terrain modifiers can't be placed outside the selected area so the edges of the selection may need more objects.
 
 The command however supports going over the limit which can lead to unexpected results. For example if you lower terrain by 20 meters and then raise by 10 meters, the second command probably won't do anything because the result is still below the dig limit.
 

@@ -22,6 +22,10 @@ public class TerrainAutoComplete
         index => ParameterInfo.Flag("Void", "Removes all terrain.")
       },
       {
+        "base",
+        index => index == 0 ? ParameterInfo.Create("base=<color=yellow>meters</color>", "Moves the terrain past the dig limit using terrain modifiers. The value is the maximum difference left for the regular terrain (default 3). Use without = for the default.") : ParameterInfo.None
+      },
+      {
         "blockcheck",
         index => index == 0 ? ParameterInfo.Create("blockcheck=<color=yellow>inverse</color>/<color=yellow>off</color>/<color=yellow>on</color>", "When <color=yellow>on</color>, excludes terrain under structures. When <color=yellow>inverse</color>, only includes terrain under structures. Use without = to enable.") : ParameterInfo.None
       },

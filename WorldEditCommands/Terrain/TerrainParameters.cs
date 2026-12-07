@@ -41,6 +41,8 @@ public class TerrainParameters
   public List<List<Vector3>>? Paths;
   public Range<float>? PathRadius;
   public bool LevelToPath = false;
+  public bool Base = false;
+  public float BaseTolerance = 3f;
 
   public TerrainParameters(Terminal.ConsoleEventArgs args)
   {
@@ -104,6 +106,8 @@ public class TerrainParameters
         Reset = true;
       if (name == "void")
         Void = true;
+      if (name == "base")
+        Base = true;
       if (name == "delta")
         Set = 0f;
       if (name == "level")
@@ -138,6 +142,8 @@ public class TerrainParameters
         var range = Parse.FloatRange(value, 1f);
         Chance = Helper.RandomValue(range);
       }
+      if (name == "base")
+        BaseTolerance = Mathf.Max(0f, Parse.Float(value, 3f));
       if (name == "id") IncludedIds = values;
       if (name == "ignore") ExcludedIds = values;
       if (name == "circle")
@@ -200,6 +206,8 @@ public class TerrainParameters
       HandleTo(args);
     if (SeaLevel != 0f && LevelToPath)
       throw new InvalidOperationException("<color=yellow>altitude</color> can't be used with <color=yellow>level</color> without a value.");
+    if (Base && Reset)
+      throw new InvalidOperationException("<color=yellow>base</color> can't be used with <color=yellow>reset</color>.");
     if (Radius != null && Depth != null)
       throw new InvalidOperationException($"<color=yellow>circle</color> and <color=yellow>rect</color> parameters can't be used together.");
 
@@ -246,8 +254,24 @@ public class TerrainParameters
       Offset.z = Mathf.Cos(Angle) * original.z - Mathf.Sin(Angle) * original.x;
       Position += Offset;
     }
+    if (Base)
+    {
+      // Terrain modifiers are centered on a vertex so a symmetric selection fits a single object.
+      Position.x = Mathf.Round(Position.x);
+      Position.z = Mathf.Round(Position.z);
+      Width = Expand(Width);
+      Depth = Expand(Depth);
+      Radius = Expand(Radius);
+    }
     // Circle doesn't use the angle so the slope needs both.
     if (Radius != null) SlopeAngle += Angle;
+  }
+
+  private static Range<float>? Expand(Range<float>? range)
+  {
+    if (range == null) return null;
+    // Min == Max means no inner limit.
+    return range.Min == range.Max ? new(range.Max + 0.001f) : new(range.Min, range.Max + 0.001f);
   }
 
   private void HandlePath(string[] args)

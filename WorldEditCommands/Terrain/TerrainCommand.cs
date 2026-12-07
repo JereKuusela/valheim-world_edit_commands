@@ -63,6 +63,7 @@ public class TerrainCommand
   {
     var heightNodes = GetNodes<HeightNode>(pars, compilers, filterers);
     var paintNodes = GetNodes<PaintNode>(pars, compilers, filterers);
+    var snapshot = pars.Base ? TerrainBase.Capture(heightNodes) : null;
     var before = Terrain.GetData(heightNodes, paintNodes);
     if (pars.Reset)
     {
@@ -104,6 +105,18 @@ public class TerrainCommand
       else if (Paints.TryGetValue(pars.Paint, out var color))
       {
         Terrain.PaintTerrain(paintNodes, pars.Position, pars.Size, pars.Smooth, color);
+      }
+    }
+    if (snapshot != null)
+    {
+      try
+      {
+        TerrainBase.Apply(heightNodes, snapshot, pars.BaseTolerance);
+      }
+      catch
+      {
+        Terrain.ApplyData(before, pars.Position, pars.Size);
+        throw;
       }
     }
     foreach (var compiler in compilers)
