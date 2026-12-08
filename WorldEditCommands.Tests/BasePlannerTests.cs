@@ -383,4 +383,66 @@ public class BasePlannerTests
     var loose = BasePlanner.Plan(points, 4f).Count;
     Assert.True(loose <= strict);
   }
+
+  [Fact]
+  public void PlanAuto_FlatArea_UsesTheLowestToleranceAndOneObject()
+  {
+    var points = Grid(0, 40, 0, 40, (x, z) => 30f);
+    var auto = BasePlanner.PlanAuto(points);
+    Assert.Single(auto.Plan);
+    Assert.Equal(BasePlanner.AutoMinTolerance, auto.Tolerance);
+  }
+
+  [Fact]
+  public void PlanAuto_NothingToDo_IsEmpty()
+  {
+    var points = Grid(0, 10, 0, 10, (x, z) => 1f);
+    Assert.Empty(BasePlanner.PlanAuto(points).Plan);
+  }
+
+  [Fact]
+  public void PlanAuto_LargeNoise_RaisesToleranceBeyondTheNormalMaximum()
+  {
+    var random = new Random(7);
+    var points = Grid(0, 40, 0, 40, (x, z) => 30f + (float)(random.NextDouble() * 12 - 6));
+    var auto = BasePlanner.PlanAuto(points);
+    Assert.True(auto.Tolerance > BasePlanner.AutoMaxTolerance);
+    Assert.InRange(auto.Plan.Count, 1, 3);
+    AssertFits(points, auto.Plan, auto.Tolerance);
+  }
+
+  [Fact]
+  public void PlanAuto_RareSpikes_AreLeftToTheTerrainEdits()
+  {
+    var random = new Random(11);
+    var points = Grid(0, 40, 0, 40, (x, z) =>
+    {
+      var roll = random.NextDouble();
+      return 30f + (roll > 0.985 ? 8f : roll < 0.015 ? -8f : 0f);
+    });
+    var strict = BasePlanner.Plan(points, BasePlanner.AutoMinTolerance).Count;
+    var auto = BasePlanner.PlanAuto(points);
+    Assert.True(auto.Detail >= 0f);
+    Assert.True(auto.Plan.Count < strict, $"{auto.Plan.Count} vs {strict}");
+  }
+
+  [Fact]
+  public void PlanAuto_DetailOfTheOriginalGround_IsFollowedBySmoothedTargets()
+  {
+    // Ground with small bumps carried over to a slope.
+    var random = new Random(3);
+    var points = Grid(0, 40, 0, 40, (x, z) => 20f + x * 0.5f + (float)(random.NextDouble() * 2 - 1));
+    var raw = BasePlanner.Plan(points, BasePlanner.AutoMaxTolerance).Count;
+    var auto = BasePlanner.PlanAuto(points);
+    Assert.True(auto.Plan.Count <= raw, $"{auto.Plan.Count} vs {raw}");
+  }
+
+  [Fact]
+  public void PlanAuto_TooManyObjects_StopsEarlyAndStillReturns()
+  {
+    var random = new Random(5);
+    var points = Grid(0, 60, 0, 60, (x, z) => 30f + (float)(random.NextDouble() * 40 - 20));
+    var auto = BasePlanner.PlanAuto(points, 50);
+    Assert.True(auto.Plan.Count > 50);
+  }
 }

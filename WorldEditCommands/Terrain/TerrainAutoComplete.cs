@@ -23,7 +23,7 @@ public class TerrainAutoComplete
       },
       {
         "base",
-        index => index == 0 ? ParameterInfo.Create("base=<color=yellow>meters</color>", "Moves the terrain past the dig limit using terrain modifiers. The value is the maximum difference left for the regular terrain (default 3). Use without = for the default.") : ParameterInfo.None
+        index => index == 0 ? ParameterInfo.Create("base=<color=yellow>meters</color>/<color=yellow>auto</color>", "Moves the terrain past the dig limit using terrain modifiers. The value is the maximum difference left for the regular terrain. Without a value (or auto), picks it automatically (3 to 7).") : ParameterInfo.None
       },
       {
         "blockcheck",

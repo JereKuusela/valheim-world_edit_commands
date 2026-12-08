@@ -87,6 +87,88 @@ public static class BasePlanner
     return low.Count < high.Count ? low : high;
   }
 
+  public const float AutoMinTolerance = 3f;
+  // Matches the world editor, which leaves the regular terrain at most 5 meters of work.
+  public const float AutoMaxTolerance = 5f;
+  // A higher tolerance leaves less dig room so it is only used when it saves many objects.
+  public const float AutoHardTolerance = 7f;
+  public const int AutoManyObjects = 100;
+  private const int AutoBlur = 2;
+
+  public class AutoResult
+  {
+    public List<BaseDigg> Plan = [];
+    public float Tolerance;
+    // Height detail that the objects don't follow (the terrain edits make it up). Zero when the objects follow the targets.
+    public float Detail;
+  }
+
+  ///<summary>Picks the tolerance by raising it while that saves a fifth of the objects, and tries following the smoothed targets (prescan).</summary>
+  public static AutoResult PlanAuto<T>(IReadOnlyDictionary<long, T> points, int maxObjects = int.MaxValue) where T : BasePoint
+  {
+    // Noise needs at least that much tolerance when followed so lower ones aren't worth planning.
+    var smooth = Smooth(points, out var detail);
+    var start = Math.Min(AutoMaxTolerance, Math.Max(AutoMinTolerance, (float)Math.Ceiling(detail)));
+    var best = Search(points, 0f, start, maxObjects)!;
+    // Detail carried over from the original ground (not leveled) is cheaper to leave to the terrain edits.
+    if (best.Plan.Count > 3 && detail > 0.01f)
+    {
+      var other = Search(smooth, detail, AutoMinTolerance, maxObjects);
+      if (other != null && (other.Plan.Count <= best.Plan.Count * 0.8f || (best.Plan.Count > maxObjects && other.Plan.Count <= best.Plan.Count)))
+        best = other;
+    }
+    return best;
+  }
+
+  // Tries the tolerances and picks the smallest one that is within a fourth of the fewest objects.
+  private static AutoResult? Search<T>(IReadOnlyDictionary<long, T> points, float detail, float start, int maxObjects) where T : BasePoint
+  {
+    List<AutoResult> results = [];
+    for (var tolerance = start; tolerance <= AutoHardTolerance; tolerance += 1f)
+    {
+      if (results.Count > 0 && results[results.Count - 1].Plan.Count <= 3) break;
+      if (tolerance > AutoMaxTolerance && (results.Count == 0 || results.Min(r => r.Plan.Count) < AutoManyObjects)) break;
+      // The detail uses part of the tolerance.
+      var planTolerance = tolerance - detail;
+      if (planTolerance < 1f) continue;
+      results.Add(new() { Plan = Plan(points, planTolerance, maxObjects), Tolerance = tolerance, Detail = detail });
+    }
+    if (results.Count == 0) return null;
+    var fewest = results.Min(r => r.Plan.Count);
+    return results.First(r => r.Plan.Count <= fewest * 1.25f);
+  }
+
+  // Averages the targets so that detail (like noise of the original ground) is left out.
+  // Rare spikes are ignored in the detail amount, the terrain edits make them up (they only lose some dig room).
+  private static Dictionary<long, BasePoint> Smooth<T>(IReadOnlyDictionary<long, T> points, out float detail) where T : BasePoint
+  {
+    Dictionary<long, BasePoint> result = new(points.Count);
+    var deviations = new float[points.Count];
+    var index = 0;
+    foreach (var kvp in points)
+    {
+      var x = KeyX(kvp.Key);
+      var z = KeyZ(kvp.Key);
+      var sum = 0f;
+      var count = 0;
+      for (var dz = -AutoBlur; dz <= AutoBlur; dz++)
+      {
+        for (var dx = -AutoBlur; dx <= AutoBlur; dx++)
+        {
+          if (!points.TryGetValue(ToKey(x + dx, z + dz), out var point)) continue;
+          sum += point.Target;
+          count++;
+        }
+      }
+      var mean = sum / count;
+      deviations[index++] = Math.Abs(kvp.Value.Target - mean);
+      result[kvp.Key] = new() { Target = mean, Current = kvp.Value.Current };
+    }
+    Array.Sort(deviations);
+    detail = deviations.Length == 0 ? 0f : deviations[(int)((deviations.Length - 1) * 0.95f)];
+    return result;
+  }
+
   // Plans from the last created object to the first. Later objects override earlier ones so
   // an object only has to fit the points that are not already covered by a later object.
   // The tolerance is vertical: an object's height is within the tolerance of every point it is responsible for.

@@ -42,7 +42,7 @@ public class TerrainParameters
   public Range<float>? PathRadius;
   public bool LevelToPath = false;
   public bool Base = false;
-  public float BaseTolerance = 3f;
+  public float? BaseTolerance;
 
   public TerrainParameters(Terminal.ConsoleEventArgs args)
   {
@@ -143,7 +143,7 @@ public class TerrainParameters
         Chance = Helper.RandomValue(range);
       }
       if (name == "base")
-        BaseTolerance = Mathf.Max(0f, Parse.Float(value, 3f));
+        BaseTolerance = value == "auto" ? null : Mathf.Max(0f, Parse.Float(value, 3f));
       if (name == "id") IncludedIds = values;
       if (name == "ignore") ExcludedIds = values;
       if (name == "circle")

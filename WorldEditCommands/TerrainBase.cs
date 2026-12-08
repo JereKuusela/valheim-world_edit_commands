@@ -67,8 +67,8 @@ public static class TerrainBase
     return snapshot;
   }
 
-  ///<summary>Fits the terrain to the heights produced by the previous operations. Must be called before saving.</summary>
-  public static void Apply(List<HeightNode> nodes, Snapshot snapshot, float tolerance)
+  ///<summary>Fits the terrain to the heights produced by the previous operations. Must be called before saving. Without a tolerance, it is picked automatically.</summary>
+  public static void Apply(List<HeightNode> nodes, Snapshot snapshot, float? tolerance)
   {
     var prefab = ZNetScene.instance.GetPrefab(PrefabHash);
     if (!prefab) throw new InvalidOperationException($"Unable to find the {PrefabName} prefab.");
@@ -89,7 +89,21 @@ public static class TerrainBase
     foreach (var entry in entries)
       vertices[entry.Key].Current = entry.Pre;
 
-    var plan = BasePlanner.Plan(vertices, tolerance, MaxObjects);
+    List<BaseDigg> plan;
+    float used;
+    var detail = 0f;
+    if (tolerance.HasValue)
+    {
+      used = tolerance.Value;
+      plan = BasePlanner.Plan(vertices, used, MaxObjects);
+    }
+    else
+    {
+      var auto = BasePlanner.PlanAuto(vertices, MaxObjects);
+      plan = auto.Plan;
+      used = auto.Tolerance;
+      detail = auto.Detail;
+    }
     if (plan.Count > MaxObjects)
       throw new InvalidOperationException($"<color=yellow>base</color> would need {plan.Count} objects. Use a smaller area, a higher tolerance or less random filtering.");
 
@@ -120,7 +134,7 @@ public static class TerrainBase
     for (var i = 0; i < plan.Count; i++)
       Spawn(prefab, plan[i], scale, time + i, vertices);
 
-    var message = $"Base: {plan.Count} object(s) created, {removed.Count} removed.";
+    var message = $"Base: {plan.Count} object(s) created, {removed.Count} removed (tolerance {used:0.#} m{(detail > 0f ? $", detail {detail:0.#} m ignored" : "")}).";
     if (unreachable > 0) message += $" {unreachable} point(s) are still beyond the dig limit.";
     Console.instance.AddString(message);
   }

@@ -323,7 +323,7 @@ Following parameters are available:
   - `level` without a value follows the route height. Points without the y coordinate use the ground height.
   - `angle`, `offset`, `slope` and `step` are not supported.
 - `point=x,z,y` or `p=x,z,y`: Adds a point to the route (use multiple times). The route starts at the first point. If `from` is given, it is used as the first point.
-- `base=meters`: Goes past the dig limit by placing hidden terrain modifiers (`digg_v2`) as the base and fitting the exact heights on top with the regular terrain. The value is the maximum difference left for the regular terrain (default 3 meters), so players can still dig about 8 minus this value. Previous base objects fully inside the area are replaced. Can't be used with `reset`.
+- `base=meters`: Goes past the dig limit by placing hidden terrain modifiers (`digg_v2`) as the base and fitting the exact heights on top with the regular terrain. The value is the maximum difference left for the regular terrain, so players can still dig about 8 minus this value. Without a value (or `auto`), it is picked automatically between 3 and 5 meters (up to 7 when that saves a lot of objects) and noise in the terrain is left to the regular terrain. Previous base objects fully inside the area are replaced. Can't be used with `reset`.
 - `raise=meters`: Raises terrain by X meters. Same as `lower` when a negative value is used.
 - `rect=width,depth` or `rect=min-max,min-max`: Determines the size of the affected terrain.
 - `reset`: Resets terrain height and paint changes. Ignores `smooth` parameter.
