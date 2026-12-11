@@ -182,7 +182,11 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
     value = GetGeneralFunction(key, defaultValue);
     if (value != null) return value;
     var keyArg = Parse.Kvp(key, Separator);
-    if (keyArg.Value == "") return null;
+    if (keyArg.Value == "")
+    {
+      if (defaultValue != "" || key.Length == keyArg.Key.Length) return null;
+      return keyArg.Key switch { "len" => "0", "trim" => "", _ => null };
+    }
     key = keyArg.Key;
     var arg = keyArg.Value;
 
