@@ -70,7 +70,7 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
       {
         if (nesting == 0)
         {
-          parts.Append(str.Substring(start, i - start));
+          parts.Append(str, start, i - start);
           start = i;
         }
         nesting++;
@@ -98,7 +98,7 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
       }
     }
     if (start < str.Length)
-      parts.Append(str.Substring(start));
+      parts.Append(str, start, str.Length - start);
 
     return parts.ToString();
   }
