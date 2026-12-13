@@ -15,13 +15,26 @@ public partial class Functions
   {
     var values = value.Split(Separator);
     if (values.Length == 0) return defaultValue;
-    return values.Min(v => Parse.Float(v, float.MaxValue)).ToString(CultureInfo.InvariantCulture);
+    var result = Parse.Float(values[0], float.MaxValue);
+    for (var i = 1; i < values.Length; i++)
+    {
+      var candidate = Parse.Float(values[i], float.MaxValue);
+      if (candidate < result) result = candidate;
+      else if (float.IsNaN(candidate)) return candidate.ToString(CultureInfo.InvariantCulture);
+    }
+    return result.ToString(CultureInfo.InvariantCulture);
   }
   private string HandleMax(string value, string defaultValue)
   {
     var values = value.Split(Separator);
     if (values.Length == 0) return defaultValue;
-    return values.Max(v => Parse.Float(v, float.MinValue)).ToString(CultureInfo.InvariantCulture);
+    var result = Parse.Float(values[0], float.MinValue);
+    for (var i = 1; i < values.Length; i++)
+    {
+      var candidate = Parse.Float(values[i], float.MinValue);
+      if (candidate > result || float.IsNaN(result)) result = candidate;
+    }
+    return result.ToString(CultureInfo.InvariantCulture);
   }
 
   private string HandleIter(string value, string defaultValue)
