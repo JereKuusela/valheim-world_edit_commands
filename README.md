@@ -287,7 +287,7 @@ Note: Terrain is only affected in loaded areas. You can use Render Limits mod to
 
 Following parameters are available:
 
-- `angle=degrees`: Determines the direction. Cardinal directions like n, ne, e, se, s, sw, w and nw work as a value too. Uses the player's direction if not given (45 degrees precision).
+- `angle=degrees`: Determines the direction. Cardinal directions like n, ne, e, se, s, sw, w and nw work as a value too. `last` uses the angle of the previous terrain command. Uses the player's direction if not given (45 degrees precision).
 - `blockcheck`: Excludes terrain that is under structures or other objects. This can be used to create specific shapes.
 - `blockcheck=on/off/inverse`:
   - on: Excludes terrain that is under structures or other objects.
@@ -297,10 +297,12 @@ Following parameters are available:
   - Range can be used to randomize the chance. For example 0.5-0.8 includes 50% to 80% of the nodes.
 - `circle=number` or `circle=min-max`: Determines the radius of the affected terrain.
 - `delta=meters`: Sets the difference from the original elevation. Without the parameter, resets terrain height changes.
-- `from=x,z,y`: Overwrites the player's position. Allows fixing the current position for more precise editing. The y coordinate can be used to override the current ground height.
+- `from=x,z,y`: Overwrites the player's position. Allows fixing the current position for more precise editing. The y coordinate can be used to override the current ground height. Value `last` uses the center of the previous terrain command.
 - `id=id1,id2,...`: List of included ids. Supports starts with, ends with or contains by using "*". Default is `*` that allows all objects which don't start with "_".
 - `ignore=id1,id2,..`: List of ignored ids. Supports starts with, ends with or contains by using "*"
-- `level=y`: Sets terrain height to the given y coordinate. If not given, uses the ground height below the player.
+- `level=y`: Sets terrain height to the given y coordinate. If not given, uses the ground height below the player. Values `max`, `min` and `avg` (or with `_flat` suffix) use the highest, lowest or average height of the selected terrain.
+- `no_undo`: Adds the changes to the previous undo step instead of creating a new one. Requires an updated Server Devcommands.
+- `undo`: Restores only the selected area from the previous undo step. The step is not removed from the undo history. Can't be used with other terrain changes.
 - `altitude`: Makes the y coordinates of `level=y`, `min`, `max` and `within` relative to the ocean level (y=30). Can't be used with `level` without a value.
 - `lower=meters`: Lowers terrain by X meters. Same as `raise` when a negative value is used.
 - `max=y`: Lowers terrain above the given y coordinate to the y coordinate.

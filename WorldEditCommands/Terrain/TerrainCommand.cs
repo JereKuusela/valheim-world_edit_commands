@@ -63,6 +63,12 @@ public class TerrainCommand
   {
     var heightNodes = GetNodes<HeightNode>(pars, compilers, filterers);
     var paintNodes = GetNodes<PaintNode>(pars, compilers, filterers);
+    if (pars.UndoOnly)
+    {
+      UndoPartially(pars, heightNodes, paintNodes);
+      return;
+    }
+    UndoHelper.MergeWithPrevious = pars.NoUndo;
     var snapshot = pars.Base ? TerrainBase.Capture(heightNodes) : null;
     var before = Terrain.GetData(heightNodes, paintNodes);
     if (pars.Reset)
@@ -80,7 +86,10 @@ public class TerrainCommand
     if (pars.Level.HasValue && pars.Paths != null && pars.LevelToPath)
       Terrain.LevelTerrainToPath(heightNodes, pars.Position, pars.Size, pars.Smooth);
     else if (pars.Level.HasValue)
-      Terrain.LevelTerrain(heightNodes, pars.Position, pars.Size, pars.Smooth, pars.Level.Value);
+    {
+      var level = pars.Level.Value + GetLevelBase(pars.LevelMode, heightNodes);
+      Terrain.LevelTerrain(heightNodes, pars.Position, pars.Size, pars.Smooth, level);
+    }
     if (pars.Delta.HasValue)
       Terrain.RaiseTerrain(heightNodes, pars.Position, pars.Size, pars.Smooth, pars.Delta.Value);
     if (pars.Min.HasValue)
@@ -123,5 +132,27 @@ public class TerrainCommand
       Terrain.Save(compiler);
     var after = Terrain.GetData(heightNodes, paintNodes);
     UndoHelper.AddTerrainAction(before, after, pars.Position, pars.Size);
+    TerrainParameters.LastPosition = pars.Position;
+    TerrainParameters.LastAngle = pars.Angle;
+  }
+
+  private static float GetLevelBase(LevelMode mode, List<HeightNode> nodes)
+  {
+    if (mode == LevelMode.Value) return 0f;
+    var heights = nodes.Where(n => n.Compiler != null).Select(n => n.Compiler!.m_hmap.m_heights[n.Index]).ToList();
+    if (heights.Count == 0) throw new InvalidOperationException("No terrain selected for <color=yellow>level</color>.");
+    if (mode == LevelMode.Max) return heights.Max();
+    if (mode == LevelMode.Min) return heights.Min();
+    return heights.Average();
+  }
+
+  private static void UndoPartially(TerrainParameters pars, List<HeightNode> heightNodes, List<PaintNode> paintNodes)
+  {
+    if (UndoManager.Peek() is not UndoAction last || last.TerrainData.Count == 0)
+      throw new InvalidOperationException("The last undo step has no terrain changes.");
+    HashSet<(Vector3, int)> heights = [.. heightNodes.Where(n => n.Compiler != null).Select(n => (n.Compiler!.transform.position, n.Index))];
+    HashSet<(Vector3, int)> paints = [.. paintNodes.Where(n => n.Compiler != null).Select(n => (n.Compiler!.transform.position, n.Index))];
+    for (var i = last.TerrainData.Count - 1; i >= 0; i--)
+      last.TerrainData[i].UndoPartial(pars.Position, pars.Size, heights, paints);
   }
 }

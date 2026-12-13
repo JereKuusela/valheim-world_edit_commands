@@ -36,6 +36,12 @@ public class UndoTerrain(Dictionary<Vector3, TerrainUndoData> before, Dictionary
     Terrain.ApplyData(Before, Position, Radius);
   }
 
+  // Restores only the given nodes without registering anything.
+  public void UndoPartial(Vector3 position, float radius, HashSet<(Vector3, int)> heights, HashSet<(Vector3, int)> paints)
+  {
+    Terrain.ApplyData(Before, position, radius, heights, paints);
+  }
+
   public void Redo()
   {
     Terrain.ApplyData(After, Position, Radius);

@@ -43,6 +43,12 @@ public class TerrainParameters
   public bool LevelToPath = false;
   public bool Base = false;
   public float? BaseTolerance;
+  public LevelMode LevelMode = LevelMode.Value;
+  public bool NoUndo = false;
+  public bool UndoOnly = false;
+  // Center and angle of the previous terrain command (for from=last and angle=last).
+  public static Vector3? LastPosition;
+  public static float? LastAngle;
 
   public TerrainParameters(Terminal.ConsoleEventArgs args)
   {
@@ -55,8 +61,12 @@ public class TerrainParameters
     ParseArgs(args.Args);
   }
 
+  private static bool IsLast(string value) => value == "last";
+
   private float ParseAngle(string value)
   {
+    if (IsLast(value))
+      return LastAngle ?? throw new InvalidOperationException("No previous terrain command to use <color=yellow>angle=last</color>.");
     float angle;
     if (value == "n") angle = 0f;
     else if (value == "ne") angle = 45f;
@@ -85,8 +95,16 @@ public class TerrainParameters
       if (name == "from")
       {
         FixedPosition = true;
-        useGroundHeight = Parse.Split(value).Length < 3;
-        Position = Parse.VectorXZY(Parse.Split(value));
+        if (IsLast(value))
+        {
+          Position = LastPosition ?? throw new InvalidOperationException("No previous terrain command to use <color=yellow>from=last</color>.");
+          useGroundHeight = false;
+        }
+        else
+        {
+          useGroundHeight = Parse.Split(value).Length < 3;
+          Position = Parse.VectorXZY(Parse.Split(value));
+        }
       }
     }
     if (useGroundHeight)
@@ -108,6 +126,10 @@ public class TerrainParameters
         Void = true;
       if (name == "base")
         Base = true;
+      if (name == "no_undo")
+        NoUndo = true;
+      if (name == "undo")
+        UndoOnly = true;
       if (name == "delta")
         Set = 0f;
       if (name == "level")
@@ -187,7 +209,9 @@ public class TerrainParameters
       }
       if (name == "level")
       {
-        Level = Parse.Float(value, Position.y - SeaLevel) + SeaLevel;
+        // Level is the offset to the calculated height (used by step with slope).
+        if (TryParseLevelMode(value)) Level = 0f;
+        else Level = Parse.Float(value, Position.y - SeaLevel) + SeaLevel;
         LevelToPath = false;
       }
       if (name == "step")
@@ -208,6 +232,10 @@ public class TerrainParameters
       throw new InvalidOperationException("<color=yellow>altitude</color> can't be used with <color=yellow>level</color> without a value.");
     if (Base && Reset)
       throw new InvalidOperationException("<color=yellow>base</color> can't be used with <color=yellow>reset</color>.");
+    if (UndoOnly && (Set.HasValue || Reset || Void || Delta.HasValue || Level.HasValue || Min.HasValue || Max.HasValue || Slope.HasValue || Paint != "" || Base))
+      throw new InvalidOperationException("<color=yellow>undo</color> can't be used with other terrain changes.");
+    if (UndoOnly && NoUndo)
+      throw new InvalidOperationException("<color=yellow>undo</color> can't be used with <color=yellow>no_undo</color>.");
     if (Radius != null && Depth != null)
       throw new InvalidOperationException($"<color=yellow>circle</color> and <color=yellow>rect</color> parameters can't be used together.");
 
@@ -265,6 +293,15 @@ public class TerrainParameters
     }
     // Circle doesn't use the angle so the slope needs both.
     if (Radius != null) SlopeAngle += Angle;
+  }
+
+  private bool TryParseLevelMode(string value)
+  {
+    if (value == "max") LevelMode = LevelMode.Max;
+    else if (value == "min") LevelMode = LevelMode.Min;
+    else if (value == "avg") LevelMode = LevelMode.Avg;
+    else return false;
+    return true;
   }
 
   private static Range<float>? Expand(Range<float>? range)

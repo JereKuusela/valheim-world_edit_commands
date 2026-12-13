@@ -15,9 +15,12 @@ public class UndoHelper
   // Collect actual ZDOs in case they get modified after being spawned.
   private static readonly List<ZDO> SpawnedInfo = [];
   private static readonly List<UndoTerrain> TerrainInfo = [];
+  // Appends the changes to the previous undo step instead of creating a new one.
+  public static bool MergeWithPrevious = false;
   public static void BeginAction()
   {
     SubStack = 0;
+    MergeWithPrevious = false;
     AddedZDOs.Track = true;
     EditedInfo.Clear();
     RemovedInfo.Clear();
@@ -98,6 +101,12 @@ public class UndoHelper
     // So there is a check to not get blamed for it.
     UndoData[] undoData = [.. EditedInfo.Values, .. RemovedInfo, .. SpawnedInfo.Where(zdo => zdo != null && zdo.IsValid()).Select(s => new SpawnData(s))];
     if (undoData.Length == 0 && TerrainInfo.Count == 0) return;
+    if (MergeWithPrevious && UndoManager.Peek() is UndoAction previous)
+    {
+      UndoManager.DiscardRedo();
+      previous.Append(undoData, TerrainInfo);
+      return;
+    }
     UndoAction action = new(undoData, TerrainInfo);
     UndoManager.Add(action);
   }
@@ -188,13 +197,19 @@ public abstract class UndoData(FakeZDO zdo)
 
 public class UndoAction(IEnumerable<UndoData> data, IEnumerable<UndoTerrain>? terrainData = null) : MonoBehaviour, IUndoAction
 {
-  public readonly UndoData[] Data = data.ToArray();
-  public readonly UndoTerrain[] TerrainData = (terrainData ?? []).ToArray();
+  public readonly List<UndoData> Data = data.ToList();
+  public readonly List<UndoTerrain> TerrainData = (terrainData ?? []).ToList();
+
+  public void Append(IEnumerable<UndoData> data, IEnumerable<UndoTerrain> terrainData)
+  {
+    Data.AddRange(data);
+    TerrainData.AddRange(terrainData);
+  }
 
   private string CreateMessage()
   {
-    var hasObjects = Data.Length > 0;
-    var hasTerrain = TerrainData.Length > 0;
+    var hasObjects = Data.Count > 0;
+    var hasTerrain = TerrainData.Count > 0;
     if (hasObjects && hasTerrain) return $"Changed {UndoHelper.Print(Data.Select(data => data.Current))} + terrain";
     if (hasObjects) return $"Changed {UndoHelper.Print(Data.Select(data => data.Current))}";
     if (hasTerrain) return "Changed terrain";
@@ -204,9 +219,9 @@ public class UndoAction(IEnumerable<UndoData> data, IEnumerable<UndoTerrain>? te
   public string Undo()
   {
     var message = CreateMessage();
-    for (var i = TerrainData.Length - 1; i >= 0; i--)
+    for (var i = TerrainData.Count - 1; i >= 0; i--)
       TerrainData[i].Undo();
-    for (var i = Data.Length - 1; i >= 0; i--)
+    for (var i = Data.Count - 1; i >= 0; i--)
       Data[i].Undo();
     return message;
   }

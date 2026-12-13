@@ -42,7 +42,7 @@ public partial class Terrain
     return data;
   }
 
-  public static void ApplyData(Dictionary<Vector3, TerrainUndoData> data, Vector3 pos, float radius)
+  public static void ApplyData(Dictionary<Vector3, TerrainUndoData> data, Vector3 pos, float radius, HashSet<(Vector3, int)>? heightFilter = null, HashSet<(Vector3, int)>? paintFilter = null)
   {
     foreach (var kvp in data)
     {
@@ -50,12 +50,14 @@ public partial class Terrain
       if (!compiler) continue;
       foreach (var value in kvp.Value.Heights)
       {
+        if (heightFilter != null && !heightFilter.Contains((kvp.Key, value.Index))) continue;
         compiler.m_smoothDelta[value.Index] = value.Smooth;
         compiler.m_levelDelta[value.Index] = value.Level;
         compiler.m_modifiedHeight[value.Index] = value.HeightModified;
       }
       foreach (var value in kvp.Value.Paints)
       {
+        if (paintFilter != null && !paintFilter.Contains((kvp.Key, value.Index))) continue;
         compiler.m_modifiedPaint[value.Index] = value.PaintModified;
         compiler.m_paintMask[value.Index] = value.Paint;
       }

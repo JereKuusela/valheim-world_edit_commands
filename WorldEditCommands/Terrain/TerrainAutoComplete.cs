@@ -47,7 +47,7 @@ public class TerrainAutoComplete
       },
       {
         "angle",
-        index => index == 0 ? ParameterInfo.Create("angle=<color=yellow>number</color>/<color=yellow>n</color>/<color=yellow>ne</color>/<color=yellow>e</color>/<color=yellow>se</color>/<color=yellow>s</color>/<color=yellow>sw</color>/<color=yellow>w</color>/<color=yellow>nw</color> (from 0 to 360)", "Direction of the shape.") : ParameterInfo.None
+        index => index == 0 ? ParameterInfo.Create("angle=<color=yellow>number</color>/<color=yellow>n</color>/<color=yellow>ne</color>/<color=yellow>e</color>/<color=yellow>se</color>/<color=yellow>s</color>/<color=yellow>sw</color>/<color=yellow>w</color>/<color=yellow>nw</color> (from 0 to 360)", "Direction of the shape. Use <color=yellow>last</color> for the angle of the previous terrain command.") : ParameterInfo.None
       },
       {
         "circle",
@@ -59,7 +59,7 @@ public class TerrainAutoComplete
       },
       {
         "from",
-        index => ParameterInfo.XZY("from", "Overrides the player position", index)
+        index => ParameterInfo.XZY("from", "Overrides the player position. Use <color=yellow>last</color> for the center of the previous terrain command", index)
       },
       {
         "to",
@@ -115,7 +115,15 @@ public class TerrainAutoComplete
       },
       {
         "level",
-        index => index == 0 ? ParameterInfo.Create("level=<color=yellow>y</color>", "Levels the terrain to a given y coordinate. Use without = to level to the terrain height below the player (or to the path height with <color=yellow>path</color>).") : ParameterInfo.None
+        index => index == 0 ? ParameterInfo.Create("level=<color=yellow>y</color>/<color=yellow>max</color>/<color=yellow>min</color>/<color=yellow>avg</color>", "Levels the terrain to a given y coordinate. <color=yellow>max</color>, <color=yellow>min</color> and <color=yellow>avg</color> (also with <color=yellow>_flat</color> suffix) use the highest, lowest or average height of the selected terrain. Use without = to level to the terrain height below the player (or to the path height with <color=yellow>path</color>).") : ParameterInfo.None
+      },
+      {
+        "no_undo",
+        index => ParameterInfo.Flag("No undo", "Adds the changes to the previous undo step instead of creating a new one.")
+      },
+      {
+        "undo",
+        index => ParameterInfo.Flag("Undo", "Restores the selected area from the previous undo step. The step stays in the undo history.")
       },
       {
         "altitude",

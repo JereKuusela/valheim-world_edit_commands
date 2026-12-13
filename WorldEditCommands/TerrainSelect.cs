@@ -23,6 +23,14 @@ public class HeightNode : TerrainNode { }
 public class PaintNode : TerrainNode { }
 
 
+public enum LevelMode
+{
+  Value,
+  Max,
+  Min,
+  Avg
+}
+
 public enum BlockCheck
 {
   Off,
