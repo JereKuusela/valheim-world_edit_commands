@@ -377,6 +377,6 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
 
   private string GetArg(int index, string defaultValue = "")
   {
-    return args.Length <= index || args[index] == "" ? defaultValue : args[index];
+    return index < 0 || args.Length <= index || args[index] == "" ? defaultValue : args[index];
   }
 }
