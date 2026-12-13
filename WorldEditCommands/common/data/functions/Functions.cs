@@ -164,12 +164,9 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
     if (defaultValue.Length == 0 && emptyAt > separator && insertedEquals?.Contains(separator) != true)
       return GetFunction(keyDefault.Key, "");
     // Ending with just '=' is probably a base64 encoded value.
-    if (defaultValue.All(c => c == '='))
-      defaultValue = "";
-    else
-      key = keyDefault.Key;
-
-    return GetFunction(key, defaultValue);
+    foreach (var c in defaultValue)
+      if (c != '=') return GetFunction(keyDefault.Key, defaultValue);
+    return GetFunction(key, "");
   }
 
   protected virtual string? GetFunction(string key, string defaultValue)
