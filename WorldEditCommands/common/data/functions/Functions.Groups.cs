@@ -23,8 +23,13 @@ public partial class Functions
   // Condition values can reference value groups, so these are expanded to all values.
   private string? ResolveConditionValue(string value, ref int budget)
   {
-    var sub = value.Substring(1, value.Length - 2);
-    if (!TryGetValuesFromGroup(sub, out var valuesFromGroup)) return null;
+    var hash = ValueGroups.Hash(value.Substring(1, value.Length - 2));
+    if (!ValueGroups.TryGet(hash, out var members) || members.Count == 0) return null;
+    if (members.Count == 1 && members[0].IndexOf('<') < 0) return members[0];
+
+    List<string> valuesFromGroup = [];
+    AddGroupValues(members, valuesFromGroup, [hash]);
+    if (valuesFromGroup.Count == 0) return null;
     List<string> resolved = [];
     foreach (var groupValue in valuesFromGroup)
     {
@@ -43,29 +48,20 @@ public partial class Functions
     return true;
   }
 
-  private static bool TryGetValuesFromGroup(string group, out List<string> values)
+  private static void AddGroupValues(List<string> groupValues, List<string> values, HashSet<int> handled)
   {
-    values = [];
-    HashSet<int> handled = [];
-    AddGroupValues(group, values, handled);
-    return values.Count > 0;
-  }
-
-  private static bool AddGroupValues(string group, List<string> values, HashSet<int> handled)
-  {
-    var hash = ValueGroups.Hash(group);
-    if (!ValueGroups.TryGet(hash, out var groupValues)) return false;
-    if (!handled.Add(hash)) return true;
     foreach (var groupValue in groupValues)
     {
       if (groupValue.StartsWith("<", StringComparison.OrdinalIgnoreCase) && groupValue.EndsWith(">", StringComparison.OrdinalIgnoreCase))
       {
-        var subGroup = groupValue.Substring(1, groupValue.Length - 2);
-        if (AddGroupValues(subGroup, values, handled))
+        var hash = ValueGroups.Hash(groupValue.Substring(1, groupValue.Length - 2));
+        if (ValueGroups.TryGet(hash, out var subGroup))
+        {
+          if (handled.Add(hash)) AddGroupValues(subGroup, values, handled);
           continue;
+        }
       }
       values.Add(groupValue);
     }
-    return true;
   }
 }
