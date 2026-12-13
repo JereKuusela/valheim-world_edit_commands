@@ -35,18 +35,21 @@ public partial class Functions
 
   private string HandleMid(string value, string defaultValue)
   {
-    var parts = value.Split(Separator);
-    if (parts.Length < 3) return defaultValue;
-
-    var text = parts[0];
-    if (!Parse.TryInt(parts[1], out var startNum) || !Parse.TryInt(parts[2], out var numChars))
+    var textLength = value.IndexOf(Separator);
+    if (textLength < 0) return defaultValue;
+    var startField = textLength + 1;
+    var separator = value.IndexOf(Separator, startField);
+    if (separator < 0 || !Parse.TryInt(value.Substring(startField, separator - startField), out var startNum))
       return defaultValue;
 
-    if (text.Length == 0 || startNum >= text.Length || numChars <= 0)
-      return "";
+    var countField = separator + 1;
+    var end = value.IndexOf(Separator, countField);
+    if (!Parse.TryInt(value.Substring(countField, (end < 0 ? value.Length : end) - countField), out var numChars))
+      return defaultValue;
 
-    var endPos = Math.Min(startNum + numChars, text.Length);
-    return text.Substring(startNum, endPos - startNum);
+    if (textLength == 0 || startNum >= textLength || numChars <= 0) return "";
+    if (startNum < 0) return defaultValue;
+    return value.Substring(startNum, Math.Min(numChars, textLength - startNum));
   }
 
   private string HandleProper(string value, string defaultValue)
