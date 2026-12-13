@@ -1,5 +1,4 @@
 ﻿// Shared code: keep identical in EWD, EWP and WEC (common/). Sync changes to all three.
-using System.Linq;
 using Common;
 
 namespace Data;
@@ -16,7 +15,10 @@ public class HashValue(string[] values) : DynamicValue(values), IHashValue
   {
     var values = GetAllValues(f);
     if (values.Count == 0) return null;
-    return values.Any(v => Wildcard.IsPattern(v) ? PrefabHelper.GetPrefabs(v, "").Contains(value) : v.GetStableHashCode() == value);
+    foreach (var v in values)
+      if (Wildcard.IsPattern(v) ? PrefabHelper.GetPrefabs(v, "").Contains(value) : v.GetStableHashCode() == value)
+        return true;
+    return false;
   }
 }
 public class ConstantHashValue(string value) : IHashValue
