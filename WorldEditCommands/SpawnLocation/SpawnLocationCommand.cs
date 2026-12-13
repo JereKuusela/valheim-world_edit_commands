@@ -35,12 +35,15 @@ public class SpawnLocationCommand
       }
       var snap = true;
       var center = false;
-      foreach (var arg in args.Args)
+      var undo = true;
+      for (var i = 0; i < args.Args.Length; i++)
       {
-        var split = arg.Split('=');
+        var split = args[i].Split('=');
         var argName = split[0].ToLower();
         if (argName == "center")
           center = true;
+        if (i >= 2 && split.Length == 1 && argName == "noundo")
+          undo = false;
         if (split.Length < 2) continue;
         if (argName == "seed")
           seed = Parse.Int(split[1], 0);
@@ -79,7 +82,9 @@ public class SpawnLocationCommand
         spawnPosition.y = value;
 
       DungeonGenerator.m_forceSeed = dungeonSeed;
-      UndoHelper.Run(() => ZoneSystem.instance.SpawnLocation(location, seed, spawnPosition, spawnRotation, ZoneSystem.SpawnMode.Full, []));
+      void Spawn() => ZoneSystem.instance.SpawnLocation(location, seed, spawnPosition, spawnRotation, ZoneSystem.SpawnMode.Full, []);
+      if (undo) UndoHelper.Run(Spawn);
+      else Spawn();
       args.Context.AddString("Spawned: " + name + " at " + Helper.PrintVectorXZY(spawnPosition));
     });
   }

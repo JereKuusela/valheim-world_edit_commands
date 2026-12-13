@@ -33,6 +33,10 @@ public class SpawnLocationAutoComplete
         index => ParameterInfo.Flag("Center", "Moves the location inside its zone (like the base game).")
       },
       {
+        "noundo",
+        index => ParameterInfo.Flag("noundo", "Spawns without adding an undo action.")
+      },
+      {
         "refRot",
         index => index == 0 ? ParameterInfo.Create("refRot", "degrees", "Overrides the reference rotation (player's rotation).") : ParameterInfo.None
       }
