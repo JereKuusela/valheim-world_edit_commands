@@ -195,7 +195,13 @@ public static class Parse
     kvp = Kvp(str, separator);
     return kvp.Value != "";
   }
-  public static string[] SplitWithEmpty(string arg, char split = ',') => [.. arg.Split(split).Select(s => s.Trim())];
+  public static string[] SplitWithEmpty(string arg, char split = ',')
+  {
+    var parts = arg.Split(split);
+    for (var i = 0; i < parts.Length; i++)
+      parts[i] = parts[i].Trim();
+    return parts;
+  }
   public static string[] SplitWithEscape(string arg, char separator = ',')
   {
     var parts = new List<string>();
