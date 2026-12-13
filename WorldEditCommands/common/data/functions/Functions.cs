@@ -325,16 +325,14 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
    };
 
   private string GetPokeCount(string value, string defaultValue) =>
-    pokeTargets == null ? defaultValue : GetPokeCount(GetPokeCounts(), value, defaultValue);
+    pokeTargets == null ? defaultValue : GetCount(GetPokeCounts(), null, value, defaultValue);
 
-  private static string GetPokeCount(Dictionary<int, Dictionary<string, int>> slots, string value, string defaultValue) =>
-    GetCount(slots, slots.Values.SelectMany(s => s).GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.Sum(c => c.Value)), value, defaultValue);
-
-  protected static string GetCount(Dictionary<int, Dictionary<string, int>> slots, Dictionary<string, int> counts, string value, string defaultValue)
+  protected static string GetCount(Dictionary<int, Dictionary<string, int>> slots, Dictionary<string, int>? counts, string value, string defaultValue)
   {
     if (value == "") return defaultValue;
     if (Parse.TryInt(value, out var slot))
       return slots.TryGetValue(slot, out var slotCounts) ? slotCounts.Values.Sum().ToString(CultureInfo.InvariantCulture) : defaultValue;
+    counts ??= slots.Values.SelectMany(s => s).GroupBy(c => c.Key).ToDictionary(g => g.Key, g => g.Sum(c => c.Value));
     if (counts.TryGetValue(value, out var exact)) return exact.ToString(CultureInfo.InvariantCulture);
     if (ValueGroups.TryGet(value, out var members)) return SumCounts(counts, members);
     if (!Wildcard.IsPattern(value)) return defaultValue;
