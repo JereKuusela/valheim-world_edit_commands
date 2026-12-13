@@ -66,16 +66,24 @@ public partial class Functions
 
   private string HandleSearch(string value, string defaultValue)
   {
-    var parts = value.Split(Separator);
-    if (parts.Length < 2) return defaultValue;
+    var separator = value.IndexOf(Separator);
+    if (separator < 0) return defaultValue;
 
-    var findText = parts[0];
-    var withinText = parts[1];
-    var startNum = parts.Length >= 3 ? Parse.Int(parts[2], 0) : 0;
+    var start = separator + 1;
+    var end = value.IndexOf(Separator, start);
+    var length = (end < 0 ? value.Length : end) - start;
+    var startNum = 0;
+    if (end >= 0)
+    {
+      var extra = value.IndexOf(Separator, end + 1);
+      startNum = Parse.Int(value.Substring(end + 1, (extra < 0 ? value.Length : extra) - end - 1), 0);
+    }
+    if (startNum >= length) return defaultValue;
 
-    if (startNum >= withinText.Length) return defaultValue;
-
-    var index = withinText.IndexOf(findText, startNum, StringComparison.OrdinalIgnoreCase);
-    return index >= 0 ? index.ToString() : defaultValue;
+    var findText = value.Substring(0, separator);
+    var index = startNum < 0
+      ? value.IndexOf(findText, startNum, StringComparison.OrdinalIgnoreCase)
+      : value.IndexOf(findText, start + startNum, length - startNum, StringComparison.OrdinalIgnoreCase);
+    return index >= 0 ? (index - start).ToString() : defaultValue;
   }
 }
