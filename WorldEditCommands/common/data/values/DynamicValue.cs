@@ -34,6 +34,7 @@ public class DynamicValue(string[] values)
   }
   protected string GetWholeValue(Functions f)
   {
+    if (Values.Length == 1) return f.Replace(Values[0]) ?? "";
     return string.Join(",", Values.Select(f.Replace));
   }
 }
