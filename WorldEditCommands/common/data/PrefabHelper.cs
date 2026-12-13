@@ -12,7 +12,7 @@ namespace Data;
 /// </summary>
 public static partial class PrefabHelper
 {
-  private static readonly Dictionary<string, List<int>> ResultCache = [];
+  private static readonly Dictionary<(string Include, string Exclude), List<int>> ResultCache = [];
   private static Dictionary<string, int> PrefabCache = [];
 
   // Hosts can add prefabs that are not in the scene.
@@ -28,10 +28,10 @@ public static partial class PrefabHelper
 
   public static List<int> GetPrefabs(string include, string exclude)
   {
-    var key = $"{include}|{exclude}";
+    var key = (Include: include ?? "", Exclude: exclude ?? "");
     if (ResultCache.TryGetValue(key, out var cached)) return cached;
-    var includes = Parse.ToList(include);
-    var excludes = exclude == "" ? null : Parse.ToList(exclude);
+    var includes = Parse.ToList(key.Include);
+    var excludes = key.Exclude == "" ? null : Parse.ToList(key.Exclude);
     var prefabs = GetPrefabs(includes, excludes);
     // No point to cache error results from users.
     if (prefabs == null) return [];
