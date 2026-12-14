@@ -1,6 +1,5 @@
 ﻿// Shared code: keep identical in EWD, EWP and WEC (common/). Sync changes to all three.
 using System.Collections.Generic;
-using System.Linq;
 using Common;
 using Service;
 using UnityEngine;
@@ -129,8 +128,7 @@ public class DataValue
       for (var i = 0; i < split.Length; i += 3)
       {
         // Last vector can be partial.
-        var v = i + 3 < split.Length ? split.Skip(i).Take(3).ToArray() : [.. split.Skip(i)];
-        combined.Add(string.Join(",", v));
+        combined.Add(string.Join(",", split, i, System.Math.Min(3, split.Length - i)));
       }
       return new Vector3Value([.. combined]);
     }
@@ -147,8 +145,7 @@ public class DataValue
       List<string> combined = [];
       for (var i = 0; i < split.Length; i += 3)
       {
-        var v = i + 3 < split.Length ? split.Skip(i).Take(3).ToArray() : [.. split.Skip(i)];
-        combined.Add(string.Join(",", v));
+        combined.Add(string.Join(",", split, i, System.Math.Min(3, split.Length - i)));
       }
       return new QuaternionValue([.. combined]);
     }
