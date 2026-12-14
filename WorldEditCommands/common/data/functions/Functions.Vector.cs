@@ -179,7 +179,7 @@ public partial class Functions
   private static bool TryEvaluateVector3Strict(string value, out Vector3 vector)
   {
     vector = Vector3.zero;
-    if (value == "") return false;
+    if (value.IndexOf(',') < 0) return false;
     var values = Parse.Split(value);
     if (values.Length < 2 || values.Length > 3) return false;
     return TryEvaluateVector3(value, out vector);

@@ -9,8 +9,11 @@ using UnityEngine;
 namespace Data;
 
 /// <summary>Functions that read the data of an object (ZDO), for example &lt;string_key&gt; or &lt;pos&gt;.</summary>
-public partial class ObjectFunctions(string prefab, string[] args, ZDO zdo) : Functions(prefab, args, zdo.m_position)
+public partial class ObjectFunctions(string[] args, ZDO zdo, Functions? ruleContext = null) : Functions(args, zdo.m_position, ruleContext)
 {
+  // Read live so a prefab change of the ZDO is reflected.
+  protected override string PrefabName => ZNetScene.instance?.GetPrefab(zdo.m_prefab)?.name ?? "";
+
   // Hooks for functions that only some hosts have, hosts without them don't implement these.
   partial void GetHostFunction(string key, ref string? result);
   partial void GetHostValueFunction(string key, string value, string defaultValue, ref string? result);

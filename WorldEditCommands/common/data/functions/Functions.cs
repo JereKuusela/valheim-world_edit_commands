@@ -12,8 +12,12 @@ namespace Data;
 // Functions are technically just a key-value mapping.
 // Proper class allows properly adding caching and other features.
 // While also ensuring that all code is in one place.
-public partial class Functions(string prefab, string[] args, Vector3 pos)
+public partial class Functions(string[] args, Vector3 pos, Functions? ruleContext = null)
 {
+  // Only objects have a prefab.
+  protected virtual string PrefabName => "";
+
+  protected readonly Functions? RuleContext = ruleContext;
   protected const char Separator = '_';
   public static Func<string, string?> ExecuteCode = key => null!;
   public static Func<string, string, string?> ExecuteCodeWithValue = (key, value) => null!;
@@ -38,13 +42,15 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
     return result ?? "";
   }
 
-  private readonly double time = ZNet.instance.GetTimeSeconds();
+  private readonly double time = ruleContext?.time ?? ZNet.instance.GetTimeSeconds();
 
   public int Amount = 0;
   private Dictionary<int, List<ZDOID>>? pokeTargets;
   private Dictionary<int, Dictionary<string, int>>? pokeCounts;
 
-  public void SetPokeTargets(int slot, List<ZDOID> targets)
+  public void SetPokeTargets(int slot, List<ZDOID> targets) => AddPokeTargets(slot, targets);
+
+  internal void AddPokeTargets(int slot, ICollection<ZDOID> targets)
   {
     pokeTargets ??= [];
     if (!pokeTargets.TryGetValue(slot, out var slotTargets))
@@ -197,8 +203,8 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
   private string? GetGeneralFunction(string key, string defaultValue) =>
     key switch
     {
-      "prefab" => prefab,
-      "safeprefab" => prefab.Replace(Separator, '-'),
+      "prefab" => PrefabName,
+      "safeprefab" => PrefabName.Replace(Separator, '-'),
       "par" => string.Join(" ", args),
       "par0" => GetArg(0, defaultValue),
       "par1" => GetArg(1, defaultValue),
@@ -216,7 +222,7 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
       "y" => Formatting.Format(pos.y),
       "z" => Formatting.Format(pos.z),
       "snap" => Formatting.Format(WorldGenerator.instance.GetHeight(pos.x, pos.z)),
-      "pokecount" => args.Length < 2 ? Amount.ToString() : null,
+      "pokecount" => GetPokeAmount().ToString(),
       "time" => Formatting.Format(time),
       "realtime" => DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(),
       _ => null,
@@ -321,7 +327,10 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
      _ => null,
    };
 
+  private int GetPokeAmount() => RuleContext?.GetPokeAmount() ?? Amount;
+
   private string GetPokeCount(string value, string defaultValue) =>
+    RuleContext != null ? RuleContext.GetPokeCount(value, defaultValue) :
     pokeTargets == null ? defaultValue : GetCount(GetPokeCounts(), null, value, defaultValue);
 
   protected static string GetCount(Dictionary<int, Dictionary<string, int>> slots, Dictionary<string, int>? counts, string value, string defaultValue)
@@ -377,6 +386,7 @@ public partial class Functions(string prefab, string[] args, Vector3 pos)
 
   private string GetArg(int index, string defaultValue = "")
   {
+    if (index < 0) index += args.Length;
     return index < 0 || args.Length <= index || args[index] == "" ? defaultValue : args[index];
   }
 }

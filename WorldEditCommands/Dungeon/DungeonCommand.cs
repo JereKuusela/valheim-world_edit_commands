@@ -23,16 +23,24 @@ public class DungeonCommand
         Helper.AddError(args.Context, "No dungeon found.");
         return;
       }
-      if (args.Length < 2) PrintRooms(dungeon);
+      if (args.Length < 2) args.Context.AddString(PrintRooms(dungeon));
 
     });
+  }
+  private static int GetDefaultSeed(DungeonGenerator dg)
+  {
+    var position = dg.transform.position;
+    var zone = ZoneSystem.GetZone(position).ToVector2i();
+    return WorldGenerator.instance.GetSeed() + zone.x * 4271 + zone.y * -7187 + (int)position.x * -4271 + (int)position.y * 9187 + (int)position.z * -2134;
   }
   private static string PrintRooms(ZNetView obj)
   {
     List<string> info = [];
     var zdo = obj.GetZDO();
     var dg = obj.GetComponent<DungeonGenerator>();
-    info.Add($"Dungeon {obj.GetPrefabName()} {dg.m_generatedSeed} {Helper.PrintVectorXZY(obj.transform.position)} {Helper.PrintAngleYXZ(obj.transform.rotation)}");
+    // The game doesn't save the seed. Loaded dungeons only have the default formula, which is wrong if the seed was forced.
+    var seed = dg.m_hasGeneratedSeed ? dg.m_generatedSeed : GetDefaultSeed(dg);
+    info.Add($"Dungeon {obj.GetPrefabName()} {seed} {Helper.PrintVectorXZY(obj.transform.position)} {Helper.PrintAngleYXZ(obj.transform.rotation)}");
     var rooms = zdo.GetInt("rooms", 0);
     for (int i = 0; i < rooms; i++)
     {
