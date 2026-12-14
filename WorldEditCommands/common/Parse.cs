@@ -231,7 +231,11 @@ public static class Parse
     }
     return [.. parts];
   }
-  public static string Name(string arg) => arg.Split(':')[0];
+  public static string Name(string arg)
+  {
+    var separator = arg.IndexOf(':');
+    return separator < 0 ? arg : arg.Substring(0, separator);
+  }
   public static Vector3 VectorXZY(string arg) => VectorXZY(arg, Vector3.zero);
   public static Vector3 VectorXZY(string arg, Vector3 defaultValue)
   {
