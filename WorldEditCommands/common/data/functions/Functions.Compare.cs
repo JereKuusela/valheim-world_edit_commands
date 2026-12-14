@@ -15,15 +15,10 @@ public partial class Functions
 
     if (!Parse.TryFloat(values[0], out var numberToRank)) return defaultValue;
 
-    var numbers = values.Skip(1).Select(v => Parse.Float(v, float.MaxValue)).ToList();
-
-    // Count how many numbers are greater than the number to rank
     int rank = 0;
-    foreach (var num in numbers)
-    {
-      if (num > numberToRank)
+    for (var i = 1; i < values.Length; i++)
+      if (Parse.Float(values[i], float.MaxValue) > numberToRank)
         rank++;
-    }
 
     return rank.ToString(CultureInfo.InvariantCulture);
   }
