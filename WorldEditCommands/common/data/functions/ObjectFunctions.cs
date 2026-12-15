@@ -18,7 +18,7 @@ public partial class ObjectFunctions(string[] args, ZDO zdo, Functions? ruleCont
   partial void GetHostFunction(string key, ref string? result);
   partial void GetHostValueFunction(string key, string value, string defaultValue, ref string? result);
 
-  private List<ItemRecord>? inventory;
+  private IReadOnlyList<ItemRecord>? inventory;
   private ObjectFunctions? inventorySource;
 
   // Keep the lazy inventory snapshot on the source context.
@@ -170,8 +170,8 @@ public partial class ObjectFunctions(string[] args, ZDO zdo, Functions? ruleCont
 
   private int GetAmountOfItems(string name)
   {
-    LoadInventory();
-    if (inventory == null) return 0;
+    var inventory = LoadInventory();
+    if (inventory.Count == 0) return 0;
     if (name == "" || name == "*") return inventory.Sum(i => i.Stack);
     if (!Wildcard.IsPattern(name)) return inventory.Where(i => i.PrefabName == name).Sum(i => i.Stack);
     return inventory.Where(i => Wildcard.Match(i.PrefabName, name, true)).Sum(i => i.Stack);
@@ -179,14 +179,16 @@ public partial class ObjectFunctions(string[] args, ZDO zdo, Functions? ruleCont
 
   private ItemRecord? GetItemAt(int x, int y)
   {
-    LoadInventory();
-    if (inventory == null || x < 0 || y < 0) return null;
+    var inventory = LoadInventory();
+    if (inventory.Count == 0 || x < 0 || y < 0) return null;
     return inventory.FirstOrDefault(i => i.GridPos.x == x && i.GridPos.y == y);
   }
 
-  private void LoadInventory()
+  private IReadOnlyList<ItemRecord> LoadInventory()
   {
     var source = inventorySource ?? this;
-    inventory = source.inventory ??= ItemDataHelper.Load(zdo);
+    return source.inventory ??= ItemDataHelper.GetPackage(zdo) is { } pkg
+      ? ItemDataHelper.Load(pkg)
+      : Array.Empty<ItemRecord>();
   }
 }
