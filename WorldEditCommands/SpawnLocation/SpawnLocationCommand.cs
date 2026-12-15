@@ -53,8 +53,9 @@ public class SpawnLocationCommand
           relativeAngle = Parse.Float(split[1], 0);
         if (argName == "pos" || argName == "position")
         {
-          relativePosition = Parse.VectorXZY(split[1].Split(','));
-          snap = split[1].Split(',').Length < 3;
+          var coordinates = split[1].Split(',');
+          relativePosition = Parse.VectorXZY(coordinates);
+          snap = coordinates.Length < 3;
         }
         if (argName == "refrot" || argName == "refrotation")
         {
