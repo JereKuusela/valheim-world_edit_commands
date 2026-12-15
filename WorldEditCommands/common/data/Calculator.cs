@@ -75,7 +75,7 @@ public class Calculator
     return parser.Parse();
   }
 
-  private sealed class DoubleParser(string expression)
+  private struct DoubleParser(string expression)
   {
     private readonly string expression = expression;
     private int index = 0;
