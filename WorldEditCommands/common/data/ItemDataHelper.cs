@@ -19,7 +19,7 @@ public static class ItemDataHelper
 
   private static bool TryLoadDrop(ZDO zdo, out ItemDrop.ItemData itemData)
   {
-    itemData = new ItemDrop.ItemData();
+    itemData = null!;
     var packed = zdo.GetByteArray(ZDOVars.s_itemData);
     if (packed == null || packed.Length <= 2) return false;
     var pkg = new ZPackage(packed);
