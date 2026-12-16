@@ -203,11 +203,11 @@ public class DataHelper
   public static DataEntry Get(string name)
   {
     var hash = name.GetStableHashCode();
-    if (!DataLoading.Data.ContainsKey(hash))
+    if (!DataLoading.Data.TryGetValue(hash, out var data))
     {
       try
       {
-        DataLoading.Data[hash] = new DataEntry(new ZPackage(name));
+        return DataLoading.Data[hash] = new DataEntry(new ZPackage(name));
       }
       catch (Exception e)
       {
@@ -217,7 +217,7 @@ public class DataHelper
           throw new InvalidOperationException($"Can't find data entry: {name}", e);
       }
     }
-    return DataLoading.Data[hash];
+    return data;
   }
   // Evaluates parameters, values and legacy formats into plain data.
   public static PlainDataEntry Resolve(DataEntry data, Dictionary<string, string> pars, ZDO? zdo)
