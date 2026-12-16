@@ -48,11 +48,18 @@ public partial class ItemValue(ItemYaml data)
     ZPackage pkg = new();
     // Inventory uses int for version, itemDrops uses byte.
     pkg.Write((int)Version.Item.NewCheats);
-    items = Generate(f, items, size, amount);
-    items = [.. items.Where(item => item.CanWrite())];
-    pkg.Write((ushort)items.Count);
-    foreach (var item in items)
-      item.Write(f, pkg);
+    var countPos = pkg.GetPos();
+    pkg.Write((ushort)0);
+    var count = 0;
+    foreach (var item in Generate(f, items, size, amount))
+      if (item.TryWrite(f, pkg)) count++;
+    if (count > 0)
+    {
+      var end = pkg.GetPos();
+      pkg.SetPos(countPos);
+      pkg.Write((ushort)count);
+      pkg.SetPos(end);
+    }
     return pkg.GetArray();
   }
   public static List<ItemValue> Generate(Functions f, List<ItemValue> data, Vector2i size, int amount)
@@ -145,18 +152,16 @@ public partial class ItemValue(ItemYaml data)
   }
   public bool RollChance() => Chance >= 1f || (Chance > 0f && Random.value <= Chance);
   public bool Roll(Functions f) => RollChance() && RollPrefab(f);
-  private bool CanWrite()
+  public void Write(Functions f, ZPackage pkg) => TryWrite(f, pkg);
+
+  private bool TryWrite(Functions f, ZPackage pkg)
   {
     var prefab = ObjectDB.instance.GetItemPrefab(RolledPrefab);
-    return prefab != null && prefab.TryGetComponent(out ItemDrop _);
-  }
-  public void Write(Functions f, ZPackage pkg)
-  {
-    var prefab = ObjectDB.instance.GetItemPrefab(RolledPrefab);
-    if (prefab == null || !prefab.TryGetComponent(out ItemDrop _)) return;
+    if (prefab == null || !prefab.TryGetComponent(out ItemDrop _)) return false;
     var itemData = CreateItemData(f, prefab);
     itemData.m_gridPos = RolledPosition;
     itemData.Save(pkg);
+    return true;
   }
 
   private ItemDrop.ItemData CreateItemData(Functions f, GameObject prefab)
