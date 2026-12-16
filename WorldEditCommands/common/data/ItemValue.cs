@@ -57,8 +57,10 @@ public partial class ItemValue(ItemYaml data)
   }
   public static List<ItemValue> Generate(Functions f, List<ItemValue> data, Vector2i size, int amount)
   {
-    var fixedPos = data.Where(item => item.Position != "").ToList();
-    var randomPos = data.Where(item => item.Position == "").ToList();
+    List<ItemValue> fixedPos = [];
+    List<ItemValue> randomPos = [];
+    foreach (var item in data)
+      (item.Position == "" ? randomPos : fixedPos).Add(item);
     Dictionary<Vector2i, ItemValue> inventory = [];
     foreach (var item in fixedPos)
     {
