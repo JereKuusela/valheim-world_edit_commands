@@ -161,6 +161,7 @@ public class DataValue
     var split = Parse.SplitWithEmpty(str);
     foreach (var value in split)
     {
+      if (result.Count > 1000) break;
       if (!HasFunctions(value))
       {
         result.Add(value);
@@ -184,9 +185,6 @@ public class DataValue
       if (parameters.Count == 0)
       {
         result.Add(value);
-        // Early exit because preloading too many values wastes memory.
-        if (result.Count > 1000)
-          break;
       }
       else
         SubstituteValues(result, value, parameters, hashes, 0);
@@ -203,14 +201,10 @@ public class DataValue
     if (!ValueGroups.TryGet(hashes[index], out var groups)) return;
     foreach (var group in groups)
     {
+      if (result.Count > 1000) break;
       var newFormat = format.Replace(parameters[index], group);
       if (index == parameters.Count - 1)
-      {
         result.Add(newFormat);
-        // Early exit because preloading too many values wastes memory.
-        if (result.Count > 1000)
-          break;
-      }
       else
         SubstituteValues(result, newFormat, parameters, hashes, index + 1);
     }
