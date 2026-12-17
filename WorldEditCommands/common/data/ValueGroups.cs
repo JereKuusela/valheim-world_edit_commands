@@ -41,20 +41,20 @@ public static class ValueGroups
     if (data.value != null)
     {
       var kvp = Parse.Kvp(data.value);
-      Add(kvp.Key, [kvp.Value], file);
+      GetOrAdd(kvp.Key, file).Add(kvp.Value);
     }
     if (data.valueGroup != null && data.values != null)
-      Add(data.valueGroup, data.values, file);
+      GetOrAdd(data.valueGroup, file).AddRange(data.values);
   }
 
-  private static void Add(string group, IEnumerable<string> values, string? file)
+  private static List<string> GetOrAdd(string group, string? file)
   {
     var hash = Hash(group);
     if (Groups.TryGetValue(hash, out var existing))
       Log.Warning(file == null ? $"Duplicate value group entry: {group}" : $"Duplicate value group entry: {group} at {file}");
     else
       Groups[hash] = existing = [];
-    existing.AddRange(values);
+    return existing;
   }
 
   /// <summary>Must be called after all groups are added and before entries using them are loaded.</summary>
